@@ -78,3 +78,9 @@ export const reportLimiter = createLimiter(
   5,
   "Too many reports submitted. Please try again later.",
 );
+
+export const contactLimiter = createLimiter(
+  60,
+  5,
+  "Too many contact form submissions. Please try again later.",
+);

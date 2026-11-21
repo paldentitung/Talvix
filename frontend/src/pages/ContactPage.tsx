@@ -1,33 +1,37 @@
-import { Mail, Phone, MapPin, Clock, Send } from "lucide-react";
-import Footer from "../components/layout/Footer";
+import { useState } from "react";
+import { Mail, Send } from "lucide-react";
+import toast from "react-hot-toast";
+import { useSubmitContact } from "../features/contact/hooks/useSubmitContact";
 
-const CONTACT_DETAILS = [
-  {
-    icon: Mail,
-    label: "Email",
-    value: "hello@talvix.com",
-  },
-  {
-    icon: Phone,
-    label: "Phone",
-    value: "+1 (415) 555-0134",
-  },
-  {
-    icon: MapPin,
-    label: "Office",
-    value: "148 Market Street, San Francisco, CA",
-  },
-  {
-    icon: Clock,
-    label: "Hours",
-    value: "Mon–Fri, 9am–6pm PT",
-  },
-];
+const CONTACT_EMAIL = "hello@talvix.com"; // must be a mailbox you actually read
+
+const EMPTY = { name: "", email: "", subject: "", message: "", website: "" };
+
+const inputClass =
+  "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-500/20 disabled:opacity-60";
+const labelClass = "mb-1.5 block text-[12.5px] font-semibold text-slate-700";
 
 export default function ContactPage() {
+  const [form, setForm] = useState(EMPTY);
+  const { mutate, isPending, isError, error, reset } = useSubmitContact();
+
+  const set =
+    (key: keyof typeof EMPTY) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      if (isError) reset();
+      setForm((f) => ({ ...f, [key]: e.target.value }));
+    };
+
   const handleSubmit = (e: React.FormEvent) => {
-    // Static form for now — no submit action wired up yet.
     e.preventDefault();
+    if (isPending) return;
+
+    mutate(form, {
+      onSuccess: () => {
+        setForm(EMPTY);
+        toast.success("Message sent. We'll reply by email.");
+      },
+    });
   };
 
   return (
@@ -35,6 +39,7 @@ export default function ContactPage() {
       {/* Intro */}
       <header className="relative overflow-hidden bg-slate-50 py-20 font-inter">
         <div
+          aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 opacity-45"
           style={{
             backgroundImage:
@@ -55,8 +60,8 @@ export default function ContactPage() {
           </h1>
 
           <p className="mx-auto max-w-[480px] text-base leading-[1.7] text-slate-600">
-            Questions about a listing, a partnership, or just want to say hello
-            — send us a note and we'll get back to you.
+            Questions about a listing, a partnership, or just want to say hello?
+            Send us a note and we'll get back to you.
           </p>
         </div>
       </header>
@@ -66,88 +71,137 @@ export default function ContactPage() {
         <div className="mx-auto grid max-w-[1000px] grid-cols-1 gap-12 px-6 md:grid-cols-[0.85fr_1.15fr]">
           {/* Contact details */}
           <div className="flex flex-col gap-5">
-            {CONTACT_DETAILS.map(({ icon: Icon, label, value }) => (
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="flex items-start gap-3.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 transition-colors hover:border-indigo-200 hover:bg-indigo-50/50"
+            >
               <div
-                key={label}
-                className="flex items-start gap-3.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4"
+                aria-hidden="true"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-indigo-600/10 text-indigo-600"
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-indigo-600/10 text-indigo-600">
-                  <Icon size={16} />
+                <Mail size={16} />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11.5px] font-medium text-slate-400">
+                  Email
                 </div>
-                <div>
-                  <div className="text-[11.5px] font-medium text-slate-400">
-                    {label}
-                  </div>
-                  <div className="text-[14px] font-semibold text-slate-900">
-                    {value}
-                  </div>
+                <div className="break-words text-[14px] font-semibold text-slate-900">
+                  {CONTACT_EMAIL}
                 </div>
               </div>
-            ))}
+            </a>
           </div>
 
           {/* Form */}
           <form
             onSubmit={handleSubmit}
-            className="rounded-2xl border border-slate-200 bg-slate-50 p-7"
+            className="relative rounded-2xl border border-slate-200 bg-slate-50 p-7"
           >
             <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-[12.5px] font-semibold text-slate-700">
+                <label htmlFor="name" className={labelClass}>
                   Name
                 </label>
                 <input
+                  id="name"
                   type="text"
+                  required
+                  maxLength={80}
+                  autoComplete="name"
                   placeholder="Jane Doe"
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-400"
+                  value={form.name}
+                  onChange={set("name")}
+                  disabled={isPending}
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-[12.5px] font-semibold text-slate-700">
+                <label htmlFor="email" className={labelClass}>
                   Email
                 </label>
                 <input
+                  id="email"
                   type="email"
+                  required
+                  maxLength={120}
+                  autoComplete="email"
                   placeholder="jane@company.com"
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-400"
+                  value={form.email}
+                  onChange={set("email")}
+                  disabled={isPending}
+                  className={inputClass}
                 />
               </div>
             </div>
 
             <div className="mb-4">
-              <label className="mb-1.5 block text-[12.5px] font-semibold text-slate-700">
+              <label htmlFor="subject" className={labelClass}>
                 Subject
               </label>
               <input
+                id="subject"
                 type="text"
+                required
+                maxLength={120}
                 placeholder="How can we help?"
-                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-400"
+                value={form.subject}
+                onChange={set("subject")}
+                disabled={isPending}
+                className={inputClass}
               />
             </div>
 
             <div className="mb-6">
-              <label className="mb-1.5 block text-[12.5px] font-semibold text-slate-700">
+              <label htmlFor="message" className={labelClass}>
                 Message
               </label>
               <textarea
+                id="message"
                 rows={5}
+                required
+                minLength={10}
+                maxLength={2000}
                 placeholder="Tell us a bit more..."
-                className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-400"
+                value={form.message}
+                onChange={set("message")}
+                disabled={isPending}
+                className={`${inputClass} resize-none`}
               />
+              <div className="mt-1 text-right text-[11.5px] text-slate-400">
+                {form.message.length}/2000
+              </div>
             </div>
+
+            {/* Honeypot: invisible to people, bots tend to fill it in */}
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={form.website}
+              onChange={set("website")}
+              className="absolute -left-[9999px] h-0 w-0 opacity-0"
+            />
 
             <button
               type="submit"
-              className="flex items-center justify-center gap-1.5 rounded-[11px] bg-indigo-600 px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_2px_8px_rgba(79,70,229,0.3)] transition-all hover:-translate-y-px hover:bg-indigo-700 hover:shadow-[0_4px_16px_rgba(79,70,229,0.4)] active:translate-y-0"
+              disabled={isPending}
+              className="flex items-center justify-center gap-1.5 rounded-[11px] bg-indigo-600 px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_2px_8px_rgba(79,70,229,0.3)] transition-all hover:-translate-y-px hover:bg-indigo-700 hover:shadow-[0_4px_16px_rgba(79,70,229,0.4)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
             >
               <Send size={13} />
-              Send message
+              {isPending ? "Sending..." : "Send message"}
             </button>
+
+            {isError && (
+              <p role="alert" className="mt-4 text-sm font-medium text-red-600">
+                {(error as Error)?.message ||
+                  `Something went wrong. Please try again or email ${CONTACT_EMAIL}.`}
+              </p>
+            )}
           </form>
         </div>
       </section>
-
-      <Footer />
     </>
   );
 }

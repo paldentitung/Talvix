@@ -9,6 +9,8 @@ import companyRoutes from "./modules/company/company.route.js";
 import notificationRoutes from "./modules/notification/notification.route.js";
 import reportRoutes from "./modules/reports/report.routes.js";
 import dashboardRoutes from "./modules/dashboard/dashboard.route.js";
+import statsRoutes from "./modules/stats/stats.route.js";
+import contactRoutes from "./modules/contact/contact.route.js";
 import cookieParser from "cookie-parser";
 import path from "path";
 import { globalLimiter } from "./middleware/rateLimit.middleware.js";
@@ -32,6 +34,8 @@ app.use("/api/companies", companyRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/stats", statsRoutes);
+app.use("/api/contact", contactRoutes);
 
 app.get("/", (req, res) => {
   res.send("hello from server");

@@ -270,7 +270,7 @@ export default function Hero() {
         >
           <div className="mb-[22px] inline-flex items-center gap-[7px] rounded-full border border-indigo-600/15 bg-indigo-600/[0.07] px-[13px] py-[5px] text-xs font-semibold text-indigo-600">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-indigo-600" />
-            3,200+ companies actively hiring
+            companies actively hiring
           </div>
 
           <h1 className="mb-5 font-sora text-[clamp(40px,4.8vw,58px)] font-extrabold leading-[1.08] tracking-[-0.028em] text-slate-900">
@@ -281,7 +281,7 @@ export default function Hero() {
 
           <p className="mb-9 max-w-[400px] text-base leading-[1.7] text-slate-600">
             Talvix connects you with roles from teams that actually respond. No
-            black holes, no ghost listings — just real opportunities.
+            black holes, no ghost listings just real opportunities.
           </p>
 
           {/* Search bar — wrapped in a form so Enter submits it too */}

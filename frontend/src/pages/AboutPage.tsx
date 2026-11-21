@@ -1,18 +1,19 @@
 import { Target, ShieldCheck, Users, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
-import Footer from "../components/layout/Footer";
 import Button from "../components/ui/Button";
+import { usePublicStats } from "../features/stats/hooks/usePublicStats";
+import { MIN_TO_SHOW } from "../features/stats/constants";
 
 const VALUES = [
   {
     icon: Target,
-    title: "Real roles only",
-    body: "Every listing on talvix comes from a team that's actively hiring — no ghost postings, no recruiter fishing.",
+    title: "Real roles, not noise",
+    body: "Listings are posted directly by hiring teams, so you always know who is on the other side of your application.",
   },
   {
     icon: ShieldCheck,
-    title: "Recruiters who respond",
-    body: "We track reply rates behind the scenes and hold companies to a standard: if you post here, you show up for candidates.",
+    title: "Built for replies",
+    body: "We're building Talvix around one goal: a good application should always get an answer.",
   },
   {
     icon: Users,
@@ -22,22 +23,29 @@ const VALUES = [
   {
     icon: Sparkles,
     title: "Kept simple",
-    body: "No noisy feeds, no engagement games — just search, apply, and a straight line to the next step.",
+    body: "No noisy feeds, no engagement games. Just search, apply, and a straight line to the next step.",
   },
 ];
 
-const STATS = [
-  { value: "3,200+", label: "Companies hiring" },
-  { value: "48k", label: "Roles filled" },
-  { value: "92%", label: "Recruiter response rate" },
-];
-
 export default function AboutPage() {
+  const { data } = usePublicStats();
+
+  const stats = data
+    ? [
+        { value: data.openJobs, label: "Open jobs" },
+        { value: data.companies, label: "Companies hiring" },
+        { value: data.candidates, label: "Job seekers" },
+      ].filter((s) => s.value >= MIN_TO_SHOW)
+    : [];
+
+  console.log("Stats data:", data);
+
   return (
     <>
       {/* Intro */}
       <header className="relative overflow-hidden bg-slate-50 py-20 font-inter">
         <div
+          aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 opacity-45"
           style={{
             backgroundImage:
@@ -50,35 +58,36 @@ export default function AboutPage() {
         <div className="relative z-[1] mx-auto max-w-[720px] px-6 text-center">
           <div className="mb-6 inline-flex items-center gap-[7px] rounded-full border border-indigo-600/15 bg-indigo-600/[0.07] px-[13px] py-[5px] text-xs font-semibold text-indigo-600">
             <span className="h-1.5 w-1.5 rounded-full bg-indigo-600" />
-            About talvix
+            About Talvix
           </div>
 
           <h1 className="mb-5 font-sora text-[clamp(32px,4.2vw,48px)] font-extrabold leading-[1.12] tracking-[-0.026em] text-slate-900">
-            We built the job board we wished existed.
+            A job board that respects your time.
           </h1>
 
           <p className="mx-auto max-w-[520px] text-base leading-[1.7] text-slate-600">
-            talvix started as a frustration: too many listings led nowhere. So
-            we set out to build a search where every role is live, every
-            recruiter is reachable, and applying doesn't feel like shouting into
-            a void.
+            Too many job listings lead nowhere. Talvix is built around a simpler
+            idea: roles posted by real hiring teams, a clear way to apply, and a
+            straight line to the next step.
           </p>
         </div>
       </header>
 
-      {/* Stats strip */}
-      <section className="border-y border-slate-200 bg-white py-10 font-inter">
-        <div className="mx-auto flex max-w-[900px] flex-wrap items-center justify-center gap-x-16 gap-y-6 px-6 text-center">
-          {STATS.map((s) => (
-            <div key={s.label}>
-              <div className="font-sora text-[28px] font-bold text-slate-900">
-                {s.value}
+      {/* Stats strip: real numbers only, hidden while they are small */}
+      {stats.length > 0 && (
+        <section className="border-y border-slate-200 bg-white py-10 font-inter">
+          <dl className="mx-auto flex max-w-[900px] flex-wrap items-center justify-center gap-x-16 gap-y-6 px-6 text-center">
+            {stats.map((s) => (
+              <div key={s.label} className="flex flex-col-reverse">
+                <dt className="text-[13px] text-slate-500">{s.label}</dt>
+                <dd className="font-sora text-[28px] font-bold text-slate-900">
+                  {s.value.toLocaleString("en")}
+                </dd>
               </div>
-              <div className="text-[13px] text-slate-500">{s.label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </dl>
+        </section>
+      )}
 
       {/* Mission */}
       <section className="bg-slate-50 py-20 font-inter">
@@ -88,11 +97,10 @@ export default function AboutPage() {
               Hiring shouldn't feel like a black hole.
             </h2>
             <p className="text-[15px] leading-[1.75] text-slate-600">
-              Most job boards optimize for volume — more listings, more
-              applicants, more noise. We optimize for the opposite: fewer,
-              better-matched connections. Recruiters on talvix commit to keeping
-              listings current and responding to applicants, and we built our
-              search around helping the right people find each other quickly.
+              Many job boards optimize for volume: more listings, more
+              applicants, more noise. We aim for the opposite, fewer and
+              better-matched connections, with a search built to help the right
+              people find each other quickly.
             </p>
           </div>
           <div>
@@ -100,10 +108,9 @@ export default function AboutPage() {
               What we're working toward.
             </h2>
             <p className="text-[15px] leading-[1.75] text-slate-600">
-              A hiring market where a good application always gets a reply,
-              where a job listing means the job is actually open, and where
-              looking for work — or looking to hire — takes an afternoon, not a
-              month.
+              A hiring market where a good application gets a reply, where a job
+              listing means the job is actually open, and where looking for
+              work, or looking to hire, takes an afternoon, not a month.
             </p>
           </div>
         </div>
@@ -113,7 +120,7 @@ export default function AboutPage() {
       <section className="bg-white py-20 font-inter">
         <div className="mx-auto max-w-[1100px] px-6">
           <h2 className="mb-10 max-w-[480px] font-sora text-[28px] font-bold leading-tight text-slate-900">
-            The principles behind every part of talvix.
+            The principles behind every part of Talvix.
           </h2>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {VALUES.map(({ icon: Icon, title, body }) => (
@@ -121,12 +128,15 @@ export default function AboutPage() {
                 key={title}
                 className="rounded-xl border border-slate-200 bg-slate-50 p-6"
               >
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-[10px] bg-indigo-600/10 text-indigo-600">
+                <div
+                  aria-hidden="true"
+                  className="mb-4 flex h-10 w-10 items-center justify-center rounded-[10px] bg-indigo-600/10 text-indigo-600"
+                >
                   <Icon size={18} />
                 </div>
-                <div className="mb-1.5 font-sora text-[15px] font-bold text-slate-900">
+                <h3 className="mb-1.5 font-sora text-[15px] font-bold text-slate-900">
                   {title}
-                </div>
+                </h3>
                 <p className="text-[13.5px] leading-[1.65] text-slate-600">
                   {body}
                 </p>
@@ -156,8 +166,6 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-
-      <Footer />
     </>
   );
 }
