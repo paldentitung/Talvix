@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import { Search, MapPin, Bookmark } from "lucide-react";
+import { Search, MapPin, Bookmark, Badge, ArrowRight } from "lucide-react";
 import type { Job, WorkMode } from "../../features/jobs/types/job.types";
 import { useJobs } from "../../features/jobs/hooks/useJobs";
 import Button from "../ui/Button";
 import { Link, useNavigate } from "react-router-dom";
 import formatSalary from "../../shared/utils/formatSalary";
-const ACCENT_COLORS = ["#4f46e5", "#0f172a", "#14b8a6", "#c026d3", "#0369a1"];
+import CompanyLogo from "../../shared/components/CompanyLogo";
 
 const EMPLOYMENT_LABELS: Record<Job["employmentType"], string> = {
   FULL_TIME: "Full-time",
@@ -33,11 +33,6 @@ function companyName(job: Job) {
   );
 }
 
-function accentFor(name: string) {
-  const sum = name.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  return ACCENT_COLORS[sum % ACCENT_COLORS.length];
-}
-
 function JobCard({ job, index }: { job: Job; index: number }) {
   const [visible, setVisible] = useState(false);
 
@@ -52,32 +47,26 @@ function JobCard({ job, index }: { job: Job; index: number }) {
     EMPLOYMENT_LABELS[job.employmentType],
     WORK_MODE_LABELS[job.workMode],
   ].filter(Boolean) as string[];
-  const active = index === 0;
+  const featured = index === 0;
 
   return (
     <Link
       to={`/jobs/${job.id}`}
-      className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 transition-all duration-300 ease-out cursor-pointer
-        ${active ? "border-indigo-200 bg-indigo-50" : "border-slate-200 bg-white"}
-        ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}
+      className={`group flex items-start gap-2.5 rounded-xl border px-3.5 py-3
+        transition-all duration-300 ease-out motion-reduce:transition-none
+        hover:border-indigo-300 hover:shadow-[0_4px_14px_rgba(79,70,229,0.10)]
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40
+        ${featured ? "border-indigo-200 bg-indigo-50" : "border-slate-200 bg-white"}
+        ${visible ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}
     >
-      {job.recruiter?.recruiterProfile?.companyLogo ? (
-        <img
-          src={`${import.meta.env.VITE_API_BACKEND_URL}${job?.recruiter?.recruiterProfile.companyLogo}`}
-          alt={company}
-          className="h-9 w-9 shrink-0 rounded-[9px] object-cover"
-        />
-      ) : (
-        <div
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] font-sora text-sm font-bold text-white"
-          style={{ background: accentFor(company) }}
-        >
-          {company.charAt(0).toUpperCase()}
-        </div>
-      )}
+      <CompanyLogo
+        name={company}
+        logo={job.recruiter?.recruiterProfile?.companyLogo}
+        size={36}
+      />
 
       <div className="min-w-0 flex-1 font-inter">
-        <div className="truncate text-[13px] font-semibold text-slate-900">
+        <div className="truncate text-[13px] font-semibold text-slate-900 transition-colors group-hover:text-indigo-700">
           {job.title}
         </div>
         <div className="mb-1.5 truncate text-[11.5px] text-slate-500">
@@ -99,14 +88,15 @@ function JobCard({ job, index }: { job: Job; index: number }) {
 
       <div className="flex shrink-0 flex-col items-end gap-2">
         {salary && (
-          <span className="font-inter text-[11.5px] font-semibold text-indigo-600">
+          <span className="whitespace-nowrap font-inter text-[11.5px] font-semibold text-indigo-600">
             {salary}
           </span>
         )}
         <Bookmark
+          aria-hidden="true"
           size={13}
-          className={active ? "text-indigo-600" : "text-slate-300"}
-          fill={active ? "#4f46e5" : "none"}
+          className={featured ? "text-indigo-600" : "text-slate-300"}
+          fill={featured ? "#4f46e5" : "none"}
         />
       </div>
     </Link>
@@ -122,8 +112,11 @@ function AppScreenshot({
 }) {
   return (
     <div className="relative z-[1] overflow-hidden rounded-[18px] bg-white shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_8px_16px_rgba(15,23,42,0.06),0_32px_80px_rgba(79,70,229,0.12)]">
-      {/* Browser chrome */}
-      <div className="flex items-center gap-2.5 border-b border-slate-200 bg-slate-100 px-3.5 py-2.5">
+      {/* Browser chrome (decorative) */}
+      <div
+        aria-hidden="true"
+        className="flex items-center gap-2.5 border-b border-slate-200 bg-slate-100 px-3.5 py-2.5"
+      >
         <div className="flex gap-[5px]">
           {["#f87171", "#fbbf24", "#34d399"].map((c) => (
             <div
@@ -133,27 +126,36 @@ function AppScreenshot({
             />
           ))}
         </div>
-        <div className="flex-1 rounded-md border border-slate-200 bg-white px-2.5 py-[3px] font-inter text-[10.5px] text-slate-400">
+        <div className="flex flex-1 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-[3px] font-inter text-[10.5px] text-slate-400">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
           app.talvix.com/jobs
         </div>
       </div>
 
       {/* App body */}
-      <div className="bg-slate-50 px-[18px] pb-[22px] pt-[18px]">
+      <div className="bg-slate-50 px-[18px] pb-[18px] pt-[18px]">
         <div className="mb-4 flex items-center justify-between">
           <span className="font-sora text-sm font-bold text-slate-900">
             talvix
           </span>
+          <div
+            aria-hidden="true"
+            className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-[3px] font-inter text-[10.5px] text-slate-400"
+          >
+            <Search size={10} />
+            Search roles
+          </div>
         </div>
 
-        <div className="mb-3 flex flex-wrap gap-[5px]">
+        {/* Filter chips (decorative) */}
+        <div aria-hidden="true" className="mb-3 flex flex-wrap gap-[5px]">
           {["All roles", "Remote", "Design", "Engineering", "Marketing"].map(
             (f, i) => (
               <span
                 key={f}
-                className={`cursor-pointer rounded-full px-2.5 py-[3px] font-inter text-[10.5px] font-medium ${
+                className={`cursor-default select-none rounded-full px-2.5 py-[3px] font-inter text-[10.5px] font-medium ${
                   i === 0
-                    ? "bg-indigo-600 text-white"
+                    ? "bg-indigo-600 text-white shadow-[0_1px_4px_rgba(79,70,229,0.3)]"
                     : "border border-slate-200 bg-white text-slate-500"
                 }`}
               >
@@ -163,8 +165,15 @@ function AppScreenshot({
           )}
         </div>
 
-        <div className="mb-2.5 font-inter text-[10.5px] text-slate-400">
-          Open roles
+        <div className="mb-2.5 flex items-center justify-between font-inter text-[10.5px]">
+          <span className="font-medium uppercase tracking-wide text-slate-400">
+            Open roles
+          </span>
+          {!isLoading && jobs.length > 0 && (
+            <span className="text-slate-400">
+              Showing {Math.min(jobs.length, 3)}
+            </span>
+          )}
         </div>
 
         <div className="flex flex-col gap-[7px]">
@@ -172,19 +181,34 @@ function AppScreenshot({
             [0, 1, 2].map((i) => (
               <div
                 key={i}
-                className="h-[76px] animate-pulse rounded-xl bg-slate-100"
+                className="h-[88px] animate-pulse rounded-xl bg-slate-100"
               />
             ))}
+
           {!isLoading &&
             jobs
               .slice(0, 3)
               .map((job, i) => <JobCard key={job.id} job={job} index={i} />)}
+
           {!isLoading && jobs.length === 0 && (
             <div className="rounded-xl border border-dashed border-slate-200 py-6 text-center font-inter text-[11.5px] text-slate-400">
               No open roles right now
             </div>
           )}
         </div>
+
+        {!isLoading && jobs.length > 0 && (
+          <Link
+            to="/jobs"
+            className="group mt-3 flex items-center justify-center gap-1 font-inter text-[11.5px] font-semibold text-indigo-600 transition-colors hover:text-indigo-700"
+          >
+            View all roles
+            <ArrowRight
+              size={12}
+              className="transition-transform group-hover:translate-x-0.5"
+            />
+          </Link>
+        )}
       </div>
     </div>
   );

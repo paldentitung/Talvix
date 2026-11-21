@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { Job } from "../types/job.types";
 import { useAuth } from "../../auth/contexts/AuthContext";
 import formatSalaryCompact from "../../../shared/utils/formatSalary";
+import CompanyLogo from "../../../shared/components/CompanyLogo";
 
 interface JobCardProps {
   job: Job;
@@ -31,20 +32,6 @@ const LEVEL_LABELS: Record<Job["experienceLevel"], string> = {
   SENIOR: "Senior",
   LEAD: "Lead",
 };
-
-const AVATAR_COLORS = [
-  "#4f46e5",
-  "#0891b2",
-  "#c026d3",
-  "#ea580c",
-  "#16a34a",
-  "#dc2626",
-  "#2563eb",
-];
-function colorForName(name: string) {
-  const hash = name.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
-}
 
 function formatPostedAt(createdAt: string) {
   const diffMs = Date.now() - new Date(createdAt).getTime();
@@ -95,8 +82,7 @@ export default function JobCard({
     (job.recruiter
       ? `${job.recruiter.firstName} ${job.recruiter.lastName}`
       : "Company");
-  const companyInitial = companyName.charAt(0).toUpperCase();
-  const companyColor = colorForName(companyName);
+
   const isActivelyHiring = job.status === "OPEN" && (job.openings ?? 0) > 0;
 
   return (
@@ -105,21 +91,11 @@ export default function JobCard({
       className="bg-[var(--card)] border border-[var(--border)] rounded-[var(--radius-lg)] p-6 shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] hover:-translate-y-1 hover:border-[#d8dcf0] transition-all flex flex-col gap-4"
     >
       <div className="flex items-start justify-between">
-        {job.recruiter?.recruiterProfile?.companyLogo ? (
-          <img
-            src={`${import.meta.env.VITE_API_BACKEND_URL}${job?.recruiter?.recruiterProfile.companyLogo}`}
-            alt={companyName}
-            loading="lazy"
-            className="w-[46px] h-[46px] rounded-xl object-cover"
-          />
-        ) : (
-          <div
-            className="w-[46px] h-[46px] rounded-xl flex items-center justify-center font-extrabold text-white text-base"
-            style={{ backgroundColor: companyColor }}
-          >
-            {companyInitial}
-          </div>
-        )}
+        <CompanyLogo
+          name={companyName}
+          logo={job.recruiter?.recruiterProfile?.companyLogo}
+          size={46}
+        />
 
         {(!isAuthenticated || user?.role === "CANDIDATE") && (
           <button

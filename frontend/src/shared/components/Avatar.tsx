@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { assetUrl } from "../utils/assetUrl";
+import getInitials from "../utils/getInitials";
 
 type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
 type AvatarVariant = "soft" | "solid";
@@ -32,15 +33,6 @@ const sizeClasses: Record<AvatarSize, string> = {
 const variantClasses: Record<AvatarVariant, string> = {
   soft: "bg-(--primary-light) text-(--primary)",
   solid: "bg-(--primary) text-white",
-};
-
-const getInitialsFromName = (name?: string): string => {
-  if (!name) return "?";
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  const first = parts[0][0] ?? "";
-  const last = parts.length > 1 ? (parts[parts.length - 1][0] ?? "") : "";
-  return `${first}${last}`.toUpperCase() || "?";
 };
 
 const getUserFullName = (user?: AvatarUser | null): string | undefined => {
@@ -84,7 +76,7 @@ const Avatar = ({
       aria-label={resolvedName}
       className={`flex items-center justify-center font-bold ${variantClasses[variant]} ${base}`}
     >
-      {initials || getInitialsFromName(resolvedName)}
+      {initials || getInitials(resolvedName)}
     </div>
   );
 };
