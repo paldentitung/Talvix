@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateUserStatus } from "../api/usersApi";
+import { currentUserQueryKey } from "./useGetCurrentUser";
 import type { AccountStatus } from "../types/user.types";
 
 export const useUpdateUserStatus = () => {
@@ -16,7 +17,7 @@ export const useUpdateUserStatus = () => {
 
     onSuccess: (_, { userId }) => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
-      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+      queryClient.invalidateQueries({ queryKey: currentUserQueryKey });
       queryClient.invalidateQueries({ queryKey: ["companies"] });
       queryClient.invalidateQueries({ queryKey: ["company", userId] });
       queryClient.invalidateQueries({ queryKey: ["user", userId] });

@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { User, Menu, Plus } from "lucide-react";
+import { Menu, Plus } from "lucide-react";
 import Button from "../../components/ui/Button";
 import NotificationButton from "../../shared/components/NotificationButton";
 import { useNotifications } from "../../features/notification/hooks/useNotifications";

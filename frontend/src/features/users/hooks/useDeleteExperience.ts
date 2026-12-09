@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { deleteCandidateExperience } from "../api/usersApi";
 import { queryClient } from "../../../shared/lib/queryClient";
+import { currentUserQueryKey } from "./useGetCurrentUser";
 
 export const useDeleteExperience = () => {
   return useMutation({
@@ -9,7 +10,7 @@ export const useDeleteExperience = () => {
 
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["currentUser"],
+        queryKey: currentUserQueryKey,
       });
     },
   });

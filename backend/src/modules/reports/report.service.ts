@@ -1,6 +1,7 @@
 import { ReportStatus } from "@prisma/client";
 import prisma from "../../lib/prisma.js";
 import AppError from "../../utils/AppError.js";
+import { paginatedFind, paginationPageCount } from "../../utils/pagination.js";
 import { CreateReportInput } from "./report.validation.js";
 
 export const getReportsService = async (
@@ -8,29 +9,31 @@ export const getReportsService = async (
   limit = 10,
   filter?: ReportStatus,
 ) => {
-  const skip = (page - 1) * limit;
   const where = filter ? { status: filter } : {};
 
-  const [reports, totalReports] = await Promise.all([
-    prisma.report.findMany({
-      where,
-      skip,
-      take: limit,
-      orderBy: { createdAt: "desc" },
-      include: {
-        reporter: {
-          select: { id: true, firstName: true, lastName: true, email: true },
+  const { items: reports, total: totalReports } = await paginatedFind({
+    page,
+    limit,
+    findMany: ({ skip, take }) =>
+      prisma.report.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+        include: {
+          reporter: {
+            select: { id: true, firstName: true, lastName: true, email: true },
+          },
+          job: {
+            select: { id: true, title: true },
+          },
+          reportedUser: {
+            select: { id: true, firstName: true, lastName: true, email: true },
+          },
         },
-        job: {
-          select: { id: true, title: true },
-        },
-        reportedUser: {
-          select: { id: true, firstName: true, lastName: true, email: true },
-        },
-      },
-    }),
-    prisma.report.count({ where }),
-  ]);
+      }),
+    count: () => prisma.report.count({ where }),
+  });
 
   return {
     reports,
@@ -38,7 +41,7 @@ export const getReportsService = async (
       page,
       limit,
       totalReports,
-      totalPages: Math.ceil(totalReports / limit),
+      totalPages: paginationPageCount(totalReports, limit),
     },
   };
 };

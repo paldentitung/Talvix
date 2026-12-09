@@ -1,7 +1,6 @@
 import express from "express";
 import {
   forgotPasswordController,
-  getMeController,
   loginController,
   logoutController,
   registerController,
@@ -12,6 +11,11 @@ import {
 } from "./auth.controller.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import { requireAuth } from "../../middleware/auth.middleware.js";
+import { validate } from "../../middleware/validate.middleware.js";
+import {
+  registerSchema,
+  resetPasswordSchema,
+} from "./auth.validation.js";
 import {
   forgotPasswordLimiter,
   loginLimiter,
@@ -22,8 +26,12 @@ import {
 
 const router = express.Router();
 
-router.get("/me", requireAuth, asyncHandler(getMeController));
-router.post("/register", registerLimiter, asyncHandler(registerController));
+router.post(
+  "/register",
+  registerLimiter,
+  validate(registerSchema),
+  asyncHandler(registerController),
+);
 router.get(
   "/verify-email/:token",
   verifyEmailLimiter,
@@ -38,6 +46,7 @@ router.post(
 router.post(
   "/reset-password",
   resetPasswordLimiter,
+  validate(resetPasswordSchema),
   asyncHandler(resetPasswordController),
 );
 router.post("/logout", requireAuth, asyncHandler(logoutController));

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Search, MapPin, Bookmark, Badge, ArrowRight } from "lucide-react";
+import { Search, MapPin, Bookmark, ArrowRight } from "lucide-react";
 import type { Job, WorkMode } from "../../features/jobs/types/job.types";
 import { useJobs } from "../../features/jobs/hooks/useJobs";
 import Button from "../ui/Button";

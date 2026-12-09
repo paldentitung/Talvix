@@ -25,11 +25,15 @@ import { tintFor } from "../../shared/utils/avatarTint";
 import initials from "../../shared/utils/getInitials";
 import relativeTime from "../../shared/utils/relativeTime";
 import { useRecruiterDashboard } from "../../features/dashboard/hooks/useRecruiterDashboard";
-import type { JobStatus } from "../../features/jobs/types/job.types";
 import type {
   EmploymentType,
   PipelineStage,
 } from "../../features/dashboard/types/dashboard.types";
+import {
+  recruiterJobClass,
+  recruiterJobLabel,
+  statusLabel,
+} from "../../shared/utils/statusMaps";
 
 type RecruiterOutletContext = {
   openJobPostingModal: () => void;
@@ -47,10 +51,10 @@ type Stat = {
 };
 
 const STAGE_LABELS: Record<PipelineStage, string> = {
-  PENDING: "Pending",
-  REVIEWING: "Reviewing",
-  SHORTLISTED: "Shortlisted",
-  ACCEPTED: "Accepted",
+  PENDING: statusLabel.PENDING,
+  REVIEWING: statusLabel.REVIEWING,
+  SHORTLISTED: statusLabel.SHORTLISTED,
+  ACCEPTED: statusLabel.ACCEPTED,
 };
 
 const STAGE_COLORS: Record<PipelineStage, string> = {
@@ -65,18 +69,6 @@ const EMPLOYMENT_LABELS: Record<EmploymentType, string> = {
   PART_TIME: "Part-time",
   CONTRACT: "Contract",
   INTERNSHIP: "Internship",
-};
-
-const STATUS_LABELS: Record<JobStatus, string> = {
-  OPEN: "Open",
-  DRAFT: "Draft",
-  CLOSED: "Closed",
-};
-
-const statusStyles: Record<JobStatus, string> = {
-  OPEN: "bg-(--success-bg) text-(--success)",
-  DRAFT: "bg-(--border) text-(--text-secondary)",
-  CLOSED: "bg-(--danger-bg) text-(--danger)",
 };
 
 const formatDay = (d: string) =>
@@ -414,9 +406,9 @@ const RecruiterDashboardPage = () => {
                   </div>
 
                   <span
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[job.status]}`}
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${recruiterJobClass[job.status]}`}
                   >
-                    {STATUS_LABELS[job.status]}
+                    {recruiterJobLabel[job.status]}
                   </span>
                 </Link>
               ))}

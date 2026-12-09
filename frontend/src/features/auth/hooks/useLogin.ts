@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { login } from "../api/authApi";
 import toast from "react-hot-toast";
+import { currentUserQueryKey } from "../../users/hooks/useGetCurrentUser";
 
 export function useLogin() {
   const navigate = useNavigate();
@@ -13,7 +14,7 @@ export function useLogin() {
     onSuccess: async (data) => {
       const user = data.data;
 
-      queryClient.setQueryData(["me"], data);
+      queryClient.setQueryData(currentUserQueryKey, data);
 
       toast.success("Login successful!");
 

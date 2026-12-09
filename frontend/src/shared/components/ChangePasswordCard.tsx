@@ -2,6 +2,7 @@ import { useState } from "react";
 import Button from "../../components/ui/Button";
 import { useChangePassword } from "../../features/users/hooks/useChangePassword";
 import { SettingsCard, TextField } from "../../recruiter/pages/settings/Shared";
+import { passwordPolicyError } from "../utils/passwordPolicy";
 
 export default function ChangePasswordCard() {
   const { mutate: changePassword, isPending } = useChangePassword();
@@ -11,8 +12,16 @@ export default function ChangePasswordCard() {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const mismatch = confirmPassword !== "" && newPassword !== confirmPassword;
+  const sameAsCurrent =
+    currentPassword !== "" && newPassword === currentPassword;
+  const policyError = newPassword ? passwordPolicyError(newPassword) : null;
   const canSubmit =
-    currentPassword && newPassword && confirmPassword && !mismatch;
+    currentPassword &&
+    newPassword &&
+    confirmPassword &&
+    !mismatch &&
+    !sameAsCurrent &&
+    !policyError;
 
   const handleSubmit = () => {
     changePassword(
@@ -62,6 +71,16 @@ export default function ChangePasswordCard() {
           onChange={setConfirmPassword}
         />
       </div>
+
+      {policyError && (
+        <p className="mt-2 text-sm text-(--danger)">{policyError}</p>
+      )}
+
+      {sameAsCurrent && (
+        <p className="mt-2 text-sm text-(--danger)">
+          New password must be different from current password.
+        </p>
+      )}
 
       {mismatch && (
         <p className="mt-2 text-sm text-(--danger)">Passwords do not match.</p>

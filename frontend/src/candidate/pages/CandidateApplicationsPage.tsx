@@ -6,8 +6,6 @@ import {
   Calendar,
   Clock,
   XCircle,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 import type {
   ApplicationStatus,
@@ -18,29 +16,18 @@ import Button from "../../components/ui/Button";
 import { useWithdrawApplication } from "../../features/applications/hooks/useWithdrawApplication";
 import Modal from "../../components/ui/Modal";
 import { Link } from "react-router-dom";
-type Status =
-  | "Applied"
-  | "In Review"
-  | "Interview"
-  | "Offer"
-  | "Rejected"
-  | "Withdrawn";
+import Pagination from "../../shared/components/Pagination";
+import { assetUrl } from "../../shared/utils/assetUrl";
+import {
+  candidateApplicationClass,
+  candidateApplicationLabel,
+} from "../../shared/utils/statusMaps";
 
 interface StatusHistoryEntry {
   status: ApplicationStatus;
   note: string | null;
   createdAt: string;
 }
-
-// Maps backend enum -> display label used by the UI
-const statusLabelMap: Record<ApplicationStatus, Status> = {
-  PENDING: "Applied",
-  REVIEWING: "In Review",
-  SHORTLISTED: "Interview",
-  REJECTED: "Rejected",
-  ACCEPTED: "Offer",
-  WITHDRAWN: "Withdrawn",
-};
 
 const statusIconMap: Record<
   ApplicationStatus,
@@ -56,22 +43,17 @@ const statusIconMap: Record<
 
 const filters: { label: string }[] = [
   { label: "All" },
-  { label: "Applied" },
-  { label: "In Review" },
-  { label: "Interview" },
-  { label: "Offer" },
-  { label: "Rejected" },
-  { label: "Withdrawn" },
+  ...([
+    "PENDING",
+    "REVIEWING",
+    "SHORTLISTED",
+    "ACCEPTED",
+    "REJECTED",
+    "WITHDRAWN",
+  ] as const satisfies readonly ApplicationStatus[]).map((status) => ({
+    label: candidateApplicationLabel[status],
+  })),
 ];
-
-const statusStyles: Record<Status, string> = {
-  Applied: "text-[var(--text-secondary)] bg-slate-100",
-  "In Review": "text-[var(--warning)] bg-[var(--warning-bg)]",
-  Interview: "text-[var(--accent)] bg-[var(--accent-light)]",
-  Offer: "text-[var(--success)] bg-[var(--success-bg)]",
-  Rejected: "text-[var(--danger)] bg-[var(--danger-bg)]",
-  Withdrawn: "text-[var(--text-muted)] bg-slate-200",
-};
 
 function TimelineIcon({
   icon,
@@ -115,7 +97,7 @@ function renderTimeline(history: StatusHistoryEntry[], appliedAt: string) {
     ];
   }
   return history.map((entry) => ({
-    title: statusLabelMap[entry.status],
+    title: candidateApplicationLabel[entry.status],
     date: formatDate(entry.createdAt),
     icon: statusIconMap[entry.status],
   }));
@@ -138,7 +120,7 @@ export default function CandidateApplicationsPage() {
   const visible =
     activeFilter === "All"
       ? applications
-      : applications.filter((a) => statusLabelMap[a.status] === activeFilter);
+      : applications.filter((a) => candidateApplicationLabel[a.status] === activeFilter);
 
   const selected =
     visible.find((a) => a.id === selectedId) ?? visible[0] ?? null;
@@ -179,7 +161,7 @@ export default function CandidateApplicationsPage() {
           const count =
             f.label === "All"
               ? totalApplications
-              : applications.filter((a) => statusLabelMap[a.status] === f.label)
+              : applications.filter((a) => candidateApplicationLabel[a.status] === f.label)
                   .length;
           return (
             <button
@@ -204,7 +186,7 @@ export default function CandidateApplicationsPage() {
         <div className="min-w-0 flex-1 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-sm)] overflow-hidden">
           {visible.map((app, i) => {
             const isSelected = selected?.id === app.id;
-            const label = statusLabelMap[app.status];
+            const label = candidateApplicationLabel[app.status];
             return (
               <button
                 key={app.id}
@@ -218,7 +200,11 @@ export default function CandidateApplicationsPage() {
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-slate-100">
                   {app.job.recruiter?.recruiterProfile?.companyLogo ? (
                     <img
-                      src={`${import.meta.env.VITE_API_BACKEND_URL}${app.job.recruiter.recruiterProfile.companyLogo}`}
+                      src={
+                        assetUrl(
+                          app.job.recruiter.recruiterProfile.companyLogo,
+                        ) ?? ""
+                      }
                       alt={app.job.recruiter.companyName ?? "Company logo"}
                       className="h-full w-full object-cover"
                     />
@@ -238,7 +224,7 @@ export default function CandidateApplicationsPage() {
                 </div>
 
                 <span
-                  className={`shrink-0 rounded-full px-3 py-1 text-[12px] font-medium ${statusStyles[label]}`}
+                  className={`shrink-0 rounded-full px-3 py-1 text-[12px] font-medium ${candidateApplicationClass[app.status]}`}
                 >
                   {label}
                 </span>
@@ -257,30 +243,13 @@ export default function CandidateApplicationsPage() {
             </div>
           )}
 
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-[var(--border)] px-4 py-4 sm:px-6">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page <= 1}
-                className="flex items-center gap-1 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-40"
-              >
-                <ChevronLeft size={16} />
-                Prev
-              </button>
-              <span className="text-[13px] text-[var(--text-muted)]">
-                Page {page} of {totalPages}
-              </span>
-              <button
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page >= totalPages}
-                className="flex items-center gap-1 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-40"
-              >
-                Next
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          )}
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            total={totalApplications}
+            itemLabel="applications"
+          />
         </div>
 
         {/* Detail panel — full width when stacked, fixed width from lg up */}
@@ -304,9 +273,9 @@ export default function CandidateApplicationsPage() {
                     {selected.job.location}
                   </p>
                   <span
-                    className={`mt-2 inline-block rounded-full px-3 py-1 text-[12px] font-medium ${statusStyles[statusLabelMap[selected.status]]}`}
+                    className={`mt-2 inline-block rounded-full px-3 py-1 text-[12px] font-medium ${candidateApplicationClass[selected.status]}`}
                   >
-                    {statusLabelMap[selected.status]}
+                    {candidateApplicationLabel[selected.status]}
                   </span>
                 </div>
               </div>

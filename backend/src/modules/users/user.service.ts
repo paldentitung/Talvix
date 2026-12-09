@@ -1,8 +1,18 @@
 import prisma from "../../lib/prisma.js";
 import AppError from "../../utils/AppError.js";
+import {
+  paginatedFind,
+  paginationFlags,
+  paginationPageCount,
+} from "../../utils/pagination.js";
 import bcrypt from "bcrypt";
 import { toUserResponse } from "./user.mapper.js";
 import { userResponseSelect } from "./user.select.js";
+import {
+  requireCandidateProfile,
+  requireOwnedEducation,
+  requireOwnedExperience,
+} from "./candidateOwnership.js";
 import {
   UpdateUserInput,
   UpdateCandidateProfileInput,
@@ -34,19 +44,22 @@ export const getUsersService = async (
     }),
   };
 
-  const [users, totalUsers] = await Promise.all([
-    prisma.user.findMany({
-      where,
-      select: userResponseSelect,
-      skip: (page - 1) * limit,
-      take: limit,
-      orderBy: { createdAt: "desc" },
-    }),
+  const { items: users, total: totalUsers } = await paginatedFind({
+    page,
+    limit,
+    findMany: ({ skip, take }) =>
+      prisma.user.findMany({
+        where,
+        select: userResponseSelect,
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+      }),
+    count: () => prisma.user.count({ where }),
+  });
 
-    prisma.user.count({ where }),
-  ]);
-
-  const totalPages = Math.ceil(totalUsers / limit);
+  const totalPages = paginationPageCount(totalUsers, limit);
+  const { hasNextPage, hasPreviousPage } = paginationFlags(page, totalPages);
 
   return {
     users: users.map(toUserResponse),
@@ -55,8 +68,8 @@ export const getUsersService = async (
       limit,
       totalUsers,
       totalPages,
-      hasNextPage: page < totalPages,
-      hasPreviousPage: page > 1,
+      hasNextPage,
+      hasPreviousPage,
     },
   };
 };
@@ -261,15 +274,7 @@ export const uploadCandidateResumeService = async (
   userId: string,
   resumeUrl: string,
 ) => {
-  const profile = await prisma.candidateProfile.findUnique({
-    where: {
-      userId,
-    },
-  });
-
-  if (!profile) {
-    throw new AppError("Candidate profile not found", 404);
-  }
+  const profile = await requireCandidateProfile(userId);
 
   if (profile.resumeUrl) {
     const oldResumePath = path.join(process.cwd(), profile.resumeUrl);
@@ -295,15 +300,7 @@ export const uploadCandidateResumeService = async (
   return updatedProfile;
 };
 export const removeCandidateResumeService = async (userId: string) => {
-  const profile = await prisma.candidateProfile.findUnique({
-    where: {
-      userId,
-    },
-  });
-
-  if (!profile) {
-    throw new AppError("Candidate profile not found", 404);
-  }
+  const profile = await requireCandidateProfile(userId);
 
   if (!profile.resumeUrl) {
     throw new AppError("Resume not found", 404);
@@ -335,18 +332,7 @@ export const addCandidateEducationService = async (
   userId: string,
   data: AddCandidateEducationInput,
 ) => {
-  const candidateProfile = await prisma.candidateProfile.findUnique({
-    where: {
-      userId,
-    },
-    select: {
-      id: true,
-    },
-  });
-
-  if (!candidateProfile) {
-    throw new AppError("Candidate profile not found", 404);
-  }
+  const candidateProfile = await requireCandidateProfile(userId);
 
   const education = await prisma.education.create({
     data: {
@@ -365,29 +351,8 @@ export const updateCandidateEducationService = async (
   educationId: string,
   data: AddCandidateEducationInput,
 ) => {
-  const candidateProfile = await prisma.candidateProfile.findUnique({
-    where: {
-      userId,
-    },
-    select: {
-      id: true,
-    },
-  });
-
-  if (!candidateProfile) {
-    throw new AppError("Candidate profile not found", 404);
-  }
-
-  const education = await prisma.education.findFirst({
-    where: {
-      id: educationId,
-      candidateId: candidateProfile.id,
-    },
-  });
-
-  if (!education) {
-    throw new AppError("Education not found", 404);
-  }
+  const candidateProfile = await requireCandidateProfile(userId);
+  await requireOwnedEducation(educationId, candidateProfile.id);
 
   const updatedEducation = await prisma.education.update({
     where: {
@@ -408,29 +373,11 @@ export const deleteCandidateEducationService = async (
   userId: string,
   educationId: string,
 ) => {
-  const candidateProfile = await prisma.candidateProfile.findUnique({
-    where: {
-      userId,
-    },
-    select: {
-      id: true,
-    },
-  });
-
-  if (!candidateProfile) {
-    throw new AppError("Candidate profile not found", 404);
-  }
-
-  const education = await prisma.education.findFirst({
-    where: {
-      id: educationId,
-      candidateId: candidateProfile.id,
-    },
-  });
-
-  if (!education) {
-    throw new AppError("Education not found", 404);
-  }
+  const candidateProfile = await requireCandidateProfile(userId);
+  const education = await requireOwnedEducation(
+    educationId,
+    candidateProfile.id,
+  );
 
   await prisma.education.delete({
     where: {
@@ -444,14 +391,7 @@ export const addCandidateExperienceService = async (
   userId: string,
   data: AddCandidateExperienceInput,
 ) => {
-  const candidateProfile = await prisma.candidateProfile.findUnique({
-    where: { userId },
-    select: { id: true },
-  });
-
-  if (!candidateProfile) {
-    throw new AppError("Candidate profile not found", 404);
-  }
+  const candidateProfile = await requireCandidateProfile(userId);
 
   const experience = await prisma.experience.create({
     data: {
@@ -472,25 +412,8 @@ export const updateCandidateExperienceService = async (
   experienceId: string,
   data: AddCandidateExperienceInput,
 ) => {
-  const candidateProfile = await prisma.candidateProfile.findUnique({
-    where: { userId },
-    select: { id: true },
-  });
-
-  if (!candidateProfile) {
-    throw new AppError("Candidate profile not found", 404);
-  }
-
-  const experience = await prisma.experience.findFirst({
-    where: {
-      id: experienceId,
-      candidateId: candidateProfile.id,
-    },
-  });
-
-  if (!experience) {
-    throw new AppError("Experience not found", 404);
-  }
+  const candidateProfile = await requireCandidateProfile(userId);
+  await requireOwnedExperience(experienceId, candidateProfile.id);
 
   return prisma.experience.update({
     where: { id: experienceId },
@@ -508,25 +431,8 @@ export const deleteCandidateExperienceService = async (
   userId: string,
   experienceId: string,
 ) => {
-  const candidateProfile = await prisma.candidateProfile.findUnique({
-    where: { userId },
-    select: { id: true },
-  });
-
-  if (!candidateProfile) {
-    throw new AppError("Candidate profile not found", 404);
-  }
-
-  const experience = await prisma.experience.findFirst({
-    where: {
-      id: experienceId,
-      candidateId: candidateProfile.id,
-    },
-  });
-
-  if (!experience) {
-    throw new AppError("Experience not found", 404);
-  }
+  const candidateProfile = await requireCandidateProfile(userId);
+  await requireOwnedExperience(experienceId, candidateProfile.id);
 
   await prisma.experience.delete({
     where: { id: experienceId },
@@ -535,7 +441,7 @@ export const deleteCandidateExperienceService = async (
   return { message: "Experience deleted successfully" };
 };
 export const getUserInformationService = async (userId: string) => {
-  const user = await prisma.user.findFirst({
+  const user = await prisma.user.findUnique({
     where: {
       id: userId,
     },
@@ -543,7 +449,7 @@ export const getUserInformationService = async (userId: string) => {
   });
 
   if (!user) {
-    throw new AppError("User not found", 400);
+    throw new AppError("User not found", 404);
   }
 
   return toUserResponse(user);

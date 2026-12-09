@@ -1,4 +1,17 @@
+import {
+  EmploymentType,
+  ExperienceLevel,
+  JobStatus,
+  WorkMode,
+} from "@prisma/client";
 import { z } from "zod";
+
+export type { JobStatus };
+
+const workModeSchema = z.enum(WorkMode);
+const employmentTypeSchema = z.enum(EmploymentType);
+const experienceLevelSchema = z.enum(ExperienceLevel);
+const jobStatusSchema = z.enum(JobStatus);
 
 export const createJobSchema = z.object({
   title: z.string().min(3).max(100),
@@ -11,9 +24,9 @@ export const createJobSchema = z.object({
 
   location: z.string().min(2),
 
-  workMode: z.enum(["ONSITE", "REMOTE", "HYBRID"]),
-  employmentType: z.enum(["FULL_TIME", "PART_TIME", "CONTRACT", "INTERNSHIP"]),
-  experienceLevel: z.enum(["ENTRY", "MID", "SENIOR", "LEAD"]),
+  workMode: workModeSchema,
+  employmentType: employmentTypeSchema,
+  experienceLevel: experienceLevelSchema,
 
   skills: z.array(z.string()).min(1),
 
@@ -23,22 +36,19 @@ export const createJobSchema = z.object({
 
   featured: z.boolean().optional(),
 
-  status: z.enum(["DRAFT", "OPEN", "CLOSED"]).optional(),
+  status: jobStatusSchema.optional(),
 });
 
 export const updateJobSchema = createJobSchema.partial();
 
 export type CreateJobInput = z.infer<typeof createJobSchema>;
 export type UpdateJobInput = z.infer<typeof updateJobSchema>;
-export type JobStatus = "OPEN" | "DRAFT" | "CLOSED";
 
 const jobFiltersBase = z.object({
   location: z.string().trim().optional(),
-  workMode: z.enum(["ONSITE", "REMOTE", "HYBRID"]).optional(),
-  employmentType: z
-    .enum(["FULL_TIME", "PART_TIME", "CONTRACT", "INTERNSHIP"])
-    .optional(),
-  experienceLevel: z.enum(["ENTRY", "MID", "SENIOR", "LEAD"]).optional(),
+  workMode: workModeSchema.optional(),
+  employmentType: employmentTypeSchema.optional(),
+  experienceLevel: experienceLevelSchema.optional(),
   skills: z
     .string()
     .optional()
@@ -79,6 +89,6 @@ export type JobFilters = z.infer<typeof jobFiltersSchema>;
 
 // admin / employer: adds status
 export const adminJobFiltersSchema = jobFiltersBase
-  .extend({ status: z.enum(["DRAFT", "OPEN", "CLOSED"]).optional() })
+  .extend({ status: jobStatusSchema.optional() })
   .refine(salaryRangeValid, salaryRangeError);
 export type AdminJobFilters = z.infer<typeof adminJobFiltersSchema>;

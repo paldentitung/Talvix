@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { updateCandidateEducation } from "../api/usersApi";
 import type { AddCandidateEducationInput } from "../types/user.types";
 import { queryClient } from "../../../shared/lib/queryClient";
+import { currentUserQueryKey } from "./useGetCurrentUser";
 
 export const useUpdateEducation = () => {
   return useMutation({
@@ -14,7 +15,7 @@ export const useUpdateEducation = () => {
     }) => updateCandidateEducation(educationId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["currentUser"],
+        queryKey: currentUserQueryKey,
       });
     },
   });

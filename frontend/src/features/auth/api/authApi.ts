@@ -4,8 +4,7 @@ import type {
   LoginRequest,
   ResetPasswordRequest,
 } from "../types/auth.types";
-import type { ApiResponse } from "../../../shared/types/api.types";
-import type { User } from "../../users/types/user.types";
+
 export const register = async (data: RegisterRequest) => {
   return request(
     "/auth/register",
@@ -66,10 +65,6 @@ export const resetPassword = async (data: ResetPasswordRequest) => {
     },
     false,
   );
-};
-
-export const getMe = async () => {
-  return request("/auth/me", {}, true);
 };
 
 export const logout = async () => {

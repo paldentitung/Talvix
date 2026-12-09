@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { passwordSchema } from "../../utils/passwordSchema.js";
 
 export const updateUserSchema = z
   .object({
@@ -34,13 +35,7 @@ export const updateRecruiterProfileSchema = z
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, "Current password is required"),
-    newPassword: z
-      .string()
-      .min(8, "New password must be at least 8 characters")
-      .max(100, "New password is too long")
-      .regex(/[A-Z]/, "New password must contain at least one uppercase letter")
-      .regex(/[a-z]/, "New password must contain at least one lowercase letter")
-      .regex(/[0-9]/, "New password must contain at least one number"),
+    newPassword: passwordSchema,
   })
   .strict()
   .refine((data) => data.currentPassword !== data.newPassword, {

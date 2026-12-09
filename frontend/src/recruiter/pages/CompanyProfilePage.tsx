@@ -13,7 +13,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useUpdateRecruiterProfile } from "../../features/users/hooks/useUpdateRecruiterProfile";
 import { useRecruiterLogo } from "../../features/users/hooks/useRecruiterLogo";
 import Modal from "../../components/ui/Modal";
-import { useGetCurrentUser } from "../../features/users/hooks/useGetCurrentUser";
+import {
+  currentUserQueryKey,
+  useGetCurrentUser,
+} from "../../features/users/hooks/useGetCurrentUser";
+import { assetUrl } from "../../shared/utils/assetUrl";
 
 type CompanyProfile = {
   name: string;
@@ -159,7 +163,7 @@ const CompanyProfilePage = () => {
 
     try {
       await updateLogoMutation.mutateAsync(file);
-      await queryClient.invalidateQueries({ queryKey: ["me"] });
+      await queryClient.invalidateQueries({ queryKey: currentUserQueryKey });
       toast.success("Logo updated");
     } catch (error) {
       toast.error(
@@ -196,7 +200,7 @@ const CompanyProfilePage = () => {
         companyIndustry: draft.industry,
         companySize: draft.size,
       });
-      await queryClient.invalidateQueries({ queryKey: ["me"] });
+      await queryClient.invalidateQueries({ queryKey: currentUserQueryKey });
       toast.success("Company profile updated");
     } catch (err) {
       toast.error(
@@ -216,11 +220,7 @@ const CompanyProfilePage = () => {
     .join("")
     .toUpperCase();
 
-  const logoSrc = logoPreview
-    ? logoPreview
-    : draft.logo
-      ? `${import.meta.env.VITE_API_BACKEND_URL}${draft.logo}`
-      : null;
+  const logoSrc = assetUrl(logoPreview || draft.logo);
 
   if (isUserLoading) {
     return (

@@ -4,6 +4,7 @@ import AuthLayout from "../../../components/layout/AuthLayout";
 import { useResetPassword } from "../hooks/useResetPassword";
 import { useNavigate, useParams } from "react-router-dom";
 import Button from "../../../components/ui/Button";
+import { passwordChecks } from "../../../shared/utils/passwordPolicy";
 
 export default function ResetPasswordPage() {
   const { token } = useParams();
@@ -14,19 +15,13 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const resetPasswordMutation = useResetPassword();
 
-  const checks = useMemo(
-    () => ({
-      length: password.length >= 8,
-      uppercase: /[A-Z]/.test(password),
-      numberSymbol: /[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password),
-    }),
-    [password],
-  );
+  const checks = useMemo(() => passwordChecks(password), [password]);
 
   const isFormInvalid =
     !checks.length ||
     !checks.uppercase ||
-    !checks.numberSymbol ||
+    !checks.lowercase ||
+    !checks.number ||
     password !== confirm ||
     confirm.length === 0;
 
@@ -105,9 +100,10 @@ export default function ResetPasswordPage() {
 
         <div className="p-4 rounded-lg space-y-2 bg-[var(--bg)] border border-[var(--border)]">
           <p className="text-xs font-semibold mb-1">Password must contain:</p>
-          <Requirement met={checks.length} label="At least 8 characters" />
+          <Requirement met={checks.length} label="8 to 100 characters" />
           <Requirement met={checks.uppercase} label="One uppercase letter" />
-          <Requirement met={checks.numberSymbol} label="One number & symbol" />
+          <Requirement met={checks.lowercase} label="One lowercase letter" />
+          <Requirement met={checks.number} label="One number" />
         </div>
 
         {error && (

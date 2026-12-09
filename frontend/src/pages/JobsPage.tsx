@@ -10,6 +10,7 @@ import type {
 } from "../features/jobs/types/job.types";
 import { useSearchParams } from "react-router-dom";
 import JobCardSkeleton from "../shared/components/JobCardSkeleton";
+import Pagination from "../shared/components/Pagination";
 
 const WORK_MODES: WorkMode[] = ["ONSITE", "REMOTE", "HYBRID"];
 const EMPLOYMENT_TYPES: EmploymentType[] = [
@@ -424,28 +425,12 @@ const JobsPage = () => {
           </div>
         )}
 
-        {!isLoading && !isError && totalPages > 1 && (
-          <div className="flex items-center justify-center gap-3 mt-8">
-            <button
-              disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
-              className="px-3 py-1.5 border border-[var(--border)] text-sm text-[var(--text-primary)] hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[var(--border)] disabled:hover:text-[var(--text-primary)] transition"
-              style={{ borderRadius: "var(--radius-sm)" }}
-            >
-              Prev
-            </button>
-            <span className="text-sm text-[var(--text-secondary)] tabular-nums">
-              Page {page} of {totalPages}
-            </span>
-            <button
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => p + 1)}
-              className="px-3 py-1.5 border border-[var(--border)] text-sm text-[var(--text-primary)] hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[var(--border)] disabled:hover:text-[var(--text-primary)] transition"
-              style={{ borderRadius: "var(--radius-sm)" }}
-            >
-              Next
-            </button>
-          </div>
+        {!isLoading && !isError && (
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
         )}
       </div>
     </section>

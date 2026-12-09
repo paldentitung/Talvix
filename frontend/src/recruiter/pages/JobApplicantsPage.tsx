@@ -4,8 +4,6 @@ import {
   Search,
   Mail,
   FileText,
-  ChevronLeft,
-  ChevronRight,
   ChevronDown,
   Flag,
   MapPin,
@@ -23,22 +21,14 @@ import type {
 import { useUpdateApplicationStatus } from "../../features/applications/hooks/useUpdateApplicationStatus";
 import ReportModal from "../../features/reports/components/ReportModal";
 import Avatar from "../../shared/components/Avatar";
+import Pagination from "../../shared/components/Pagination";
 import { useDebouncedValue } from "../../shared/hooks/useDebouncedValue";
+import { assetUrl } from "../../shared/utils/assetUrl";
+import StatusBadge from "../../shared/components/StatusBadge";
+import { statusLabel } from "../../shared/utils/statusMaps";
 
-const API_BASE_URL = import.meta.env.VITE_API_BACKEND_URL;
-
-const getResumeUrl = (resumeUrl: string | null): string | null => {
-  if (!resumeUrl) return null;
-  if (resumeUrl.startsWith("http")) return resumeUrl;
-  return `${API_BASE_URL}${resumeUrl}`;
-};
 const getInitials = (first: string, last: string): string => {
   return `${first?.[0] ?? ""}${last?.[0] ?? ""}`.toUpperCase() || "?";
-};
-const getAvatarUrl = (avatar: string | null): string | null => {
-  if (!avatar) return null;
-  if (avatar.startsWith("http")) return avatar;
-  return `${API_BASE_URL}${avatar}`;
 };
 const toApplicant = (raw: RawApplication): Applicant => {
   return {
@@ -54,24 +44,11 @@ const toApplicant = (raw: RawApplication): Applicant => {
     currentCompany: raw.user.title ?? "Not specified",
     location: raw.user.location ?? raw.job.location,
     skills: raw.job.skills ?? [],
-    resumeUrl: getResumeUrl(raw.resumeUrl),
+    resumeUrl: assetUrl(raw.resumeUrl),
     coverLetter: raw.coverLetter,
     email: raw.user.email,
-    avatar: getAvatarUrl(raw.user.avatar),
+    avatar: assetUrl(raw.user.avatar),
   };
-};
-
-const statusStyles: Record<ApplicationStatus, string> = {
-  PENDING: "bg-(--border) text-(--text-secondary)",
-  REVIEWING: "bg-(--primary-light) text-(--primary)",
-  SHORTLISTED: "bg-(--success-bg) text-(--success)",
-  REJECTED: "bg-(--danger-bg) text-(--danger)",
-  ACCEPTED: "bg-(--accent-light) text-(--accent)",
-  WITHDRAWN: "bg-(--warning-bg) text-(--warning)",
-};
-
-const statusLabel = (status: ApplicationStatus): string => {
-  return status.charAt(0) + status.slice(1).toLowerCase();
 };
 
 const statusFilters: (ApplicationStatus | "ALL")[] = [
@@ -149,12 +126,6 @@ const JobApplicantsPage = () => {
     setStatusFilter(value);
     setPage(1);
   };
-
-  const pageNumbers = useMemo(() => {
-    return Array.from({ length: totalPages }, (_, i) => i + 1).filter(
-      (p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1,
-    );
-  }, [totalPages, page]);
 
   const setStatusFor = (
     applicantId: string,
@@ -259,7 +230,7 @@ const JobApplicantsPage = () => {
               >
                 {statusFilters.map((s) => (
                   <option key={s} value={s}>
-                    {s === "ALL" ? "All statuses" : statusLabel(s)}
+                    {s === "ALL" ? "All statuses" : statusLabel[s]}
                   </option>
                 ))}
               </select>
@@ -330,11 +301,10 @@ const JobApplicantsPage = () => {
                       {formatAppliedAt(a.appliedAt)}
                     </span>
 
-                    <span
-                      className={`justify-self-start rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusStyles[status]}`}
-                    >
-                      {statusLabel(status)}
-                    </span>
+                    <StatusBadge
+                      status={status}
+                      className="justify-self-start"
+                    />
 
                     <a
                       href={`mailto:${a.email}`}
@@ -348,54 +318,14 @@ const JobApplicantsPage = () => {
               })}
             </div>
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-(--border) px-4 py-3">
-                <p className="text-xs text-(--text-secondary)">
-                  Page {page} of {totalPages} · {total} total
-                </p>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page === 1 || isFetching}
-                    aria-label="Previous page"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-(--border) text-(--text-secondary) hover:bg-(--bg) hover:text-(--text-primary) disabled:opacity-40 disabled:hover:bg-transparent"
-                  >
-                    <ChevronLeft size={14} />
-                  </button>
-
-                  {pageNumbers.map((p, idx) => (
-                    <span key={p} className="flex items-center">
-                      {idx > 0 && pageNumbers[idx - 1] !== p - 1 && (
-                        <span className="px-1 text-xs text-(--text-muted)">
-                          …
-                        </span>
-                      )}
-                      <button
-                        onClick={() => setPage(p)}
-                        disabled={isFetching}
-                        className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-semibold transition-colors ${
-                          p === page
-                            ? "bg-(--primary) text-white"
-                            : "text-(--text-secondary) hover:bg-(--bg) hover:text-(--text-primary)"
-                        }`}
-                      >
-                        {p}
-                      </button>
-                    </span>
-                  ))}
-
-                  <button
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={page === totalPages || isFetching}
-                    aria-label="Next page"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-(--border) text-(--text-secondary) hover:bg-(--bg) hover:text-(--text-primary) disabled:opacity-40 disabled:hover:bg-transparent"
-                  >
-                    <ChevronRight size={14} />
-                  </button>
-                </div>
-              </div>
-            )}
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              total={total}
+              itemLabel="applicants"
+              isFetching={isFetching}
+            />
           </div>
         </div>
 
@@ -418,11 +348,7 @@ const JobApplicantsPage = () => {
                   <p className="truncate text-sm text-(--text-secondary)">
                     {selected.jobTitle}
                   </p>
-                  <span
-                    className={`mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusStyles[selectedStatus]}`}
-                  >
-                    {statusLabel(selectedStatus)}
-                  </span>
+                  <StatusBadge status={selectedStatus} className="mt-1.5" />
                 </div>
               </div>
 
@@ -530,7 +456,7 @@ const JobApplicantsPage = () => {
                           <span className="absolute bottom-0 left-[3.5px] top-4 w-px bg-(--border)" />
                         )}
                         <p className="font-medium text-(--text-primary)">
-                          {statusLabel(h.status)}
+                          {statusLabel[h.status]}
                         </p>
                         <p className="text-xs text-(--text-muted)">
                           {formatHistoryDate(h.createdAt)}

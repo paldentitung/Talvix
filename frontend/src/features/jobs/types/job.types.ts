@@ -1,3 +1,12 @@
+export type WorkMode = "REMOTE" | "ONSITE" | "HYBRID";
+export type EmploymentType =
+  | "FULL_TIME"
+  | "PART_TIME"
+  | "CONTRACT"
+  | "INTERNSHIP";
+export type ExperienceLevel = "ENTRY" | "MID" | "SENIOR" | "LEAD";
+export type JobStatus = "OPEN" | "DRAFT" | "CLOSED";
+
 export interface Job {
   id: string;
 
@@ -10,11 +19,11 @@ export interface Job {
 
   location: string;
 
-  workMode: "ONSITE" | "REMOTE" | "HYBRID";
+  workMode: WorkMode;
 
-  employmentType: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERNSHIP";
+  employmentType: EmploymentType;
 
-  experienceLevel: "ENTRY" | "MID" | "SENIOR" | "LEAD";
+  experienceLevel: ExperienceLevel;
 
   skills: string[];
 
@@ -24,7 +33,7 @@ export interface Job {
 
   featured: boolean;
 
-  status: "DRAFT" | "OPEN" | "CLOSED";
+  status: JobStatus;
 
   recruiterId: string;
 
@@ -60,14 +69,6 @@ export type JobFormValues = {
   featured: boolean;
 };
 
-export type WorkMode = "REMOTE" | "ONSITE" | "HYBRID";
-export type EmploymentType =
-  | "FULL_TIME"
-  | "PART_TIME"
-  | "CONTRACT"
-  | "INTERNSHIP";
-export type ExperienceLevel = "ENTRY" | "MID" | "SENIOR" | "LEAD";
-export type JobStatus = "OPEN" | "DRAFT" | "CLOSED";
 export type UpdateJobStatusPayload = {
   jobId: string;
   status: JobStatus;
@@ -86,5 +87,5 @@ export interface JobFilters {
   sort?: "relevant" | "newest" | "salary_desc";
 }
 export interface AdminJobFilters extends JobFilters {
-  status?: "DRAFT" | "OPEN" | "CLOSED";
+  status?: JobStatus;
 }

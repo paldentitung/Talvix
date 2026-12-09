@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Search,
@@ -7,8 +7,6 @@ import {
   Unlock,
   RotateCcw,
   Users,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 
 import type { Job, JobStatus } from "../../features/jobs/types/job.types";
@@ -20,12 +18,12 @@ import formatSalary from "../../shared/utils/formatSalary";
 import RowMenu from "../../shared/components/RowMenu";
 import type { RowMenuItem } from "../../shared/components/RowMenu";
 import { useDebouncedValue } from "../../shared/hooks/useDebouncedValue";
+import Pagination from "../../shared/components/Pagination";
+import {
+  recruiterJobClass,
+  recruiterJobLabel,
+} from "../../shared/utils/statusMaps";
 
-const statusStyles: Record<JobStatus, string> = {
-  OPEN: "bg-(--success-bg) text-(--success)",
-  DRAFT: "bg-(--border) text-(--text-secondary)",
-  CLOSED: "bg-(--danger-bg) text-(--danger)",
-};
 const statusActions: Record<
   JobStatus,
   { label: string; next: JobStatus } | null
@@ -87,12 +85,6 @@ const ManageJobsPage = () => {
     setStatus(value);
     setPage(1);
   };
-
-  const pageNumbers = useMemo(() => {
-    return Array.from({ length: totalPages }, (_, i) => i + 1).filter(
-      (p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1,
-    );
-  }, [totalPages, page]);
 
   const handleConfirmStatusUpdate = () => {
     if (!pendingStatus) return;
@@ -242,9 +234,9 @@ const ManageJobsPage = () => {
 
                   <td className="px-4 py-3">
                     <span
-                      className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[job.status]}`}
+                      className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${recruiterJobClass[job.status]}`}
                     >
-                      {job.status.charAt(0) + job.status.slice(1).toLowerCase()}
+                      {recruiterJobLabel[job.status]}
                     </span>
                   </td>
 
@@ -311,9 +303,9 @@ const ManageJobsPage = () => {
                   )}
                 </div>
                 <span
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[job.status]}`}
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${recruiterJobClass[job.status]}`}
                 >
-                  {job.status.charAt(0) + job.status.slice(1).toLowerCase()}
+                  {recruiterJobLabel[job.status]}
                 </span>
               </div>
 
@@ -351,53 +343,14 @@ const ManageJobsPage = () => {
         </div>
       )}
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="mt-2 flex flex-col gap-3 border-t border-(--border) pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-(--text-secondary)">
-            Page {page} of {totalPages} · {total} total jobs
-          </p>
-
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1 || isFetching}
-              aria-label="Previous page"
-              className="flex h-8 w-8 items-center justify-center rounded-(--radius-md) border border-(--border) text-(--text-secondary) hover:bg-(--bg) hover:text-(--text-primary) disabled:opacity-40 disabled:hover:bg-transparent"
-            >
-              <ChevronLeft size={16} />
-            </button>
-
-            {pageNumbers.map((p, idx) => (
-              <span key={p} className="flex items-center">
-                {idx > 0 && pageNumbers[idx - 1] !== p - 1 && (
-                  <span className="px-1 text-xs text-(--text-muted)">…</span>
-                )}
-                <button
-                  onClick={() => setPage(p)}
-                  disabled={isFetching}
-                  className={`flex h-8 w-8 items-center justify-center rounded-(--radius-md) text-xs font-semibold transition-colors ${
-                    p === page
-                      ? "bg-(--primary) text-white"
-                      : "text-(--text-secondary) hover:bg-(--bg) hover:text-(--text-primary)"
-                  }`}
-                >
-                  {p}
-                </button>
-              </span>
-            ))}
-
-            <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page === totalPages || isFetching}
-              aria-label="Next page"
-              className="flex h-8 w-8 items-center justify-center rounded-(--radius-md) border border-(--border) text-(--text-secondary) hover:bg-(--bg) hover:text-(--text-primary) disabled:opacity-40 disabled:hover:bg-transparent"
-            >
-              <ChevronRight size={16} />
-            </button>
-          </div>
-        </div>
-      )}
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        total={total}
+        itemLabel="jobs"
+        isFetching={isFetching}
+      />
 
       <Modal
         isOpen={isOpen}

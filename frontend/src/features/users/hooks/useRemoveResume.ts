@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { removeResume } from "../api/usersApi";
+import { currentUserQueryKey } from "./useGetCurrentUser";
 
 export const useRemoveResume = () => {
   const queryClient = useQueryClient();
@@ -9,7 +10,7 @@ export const useRemoveResume = () => {
 
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["currentUser"],
+        queryKey: currentUserQueryKey,
       });
     },
   });

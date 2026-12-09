@@ -21,6 +21,7 @@ import {
 } from "./user.service.js";
 import { Request, Response } from "express";
 import AppError from "../../utils/AppError.js";
+import { parsePagination } from "../../utils/pagination.js";
 
 export const changePasswordController = async (req: Request, res: Response) => {
   const result = await changePasswordService(req.user!.id, req.body);
@@ -28,11 +29,7 @@ export const changePasswordController = async (req: Request, res: Response) => {
 };
 
 export const getUsersController = async (req: Request, res: Response) => {
-  const page = Math.max(1, parseInt(req.query.page as string) || 1);
-  const limit = Math.min(
-    100,
-    Math.max(1, parseInt(req.query.limit as string) || 10),
-  );
+  const { page, limit } = parsePagination(req.query, { maxLimit: 100 });
 
   const search = (req.query.search as string)?.trim() || "";
   const role = req.query.role as string | undefined;

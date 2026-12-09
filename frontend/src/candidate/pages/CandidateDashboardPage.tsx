@@ -24,42 +24,15 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import CandidateJobCard from "../components/CandidateJobCard";
-import type { ApplicationStatus } from "../../features/applications/types/application.types";
 import { useJobSaveActions } from "../../features/jobs/hooks/useJobSaveActions";
 import { useJobs } from "../../features/jobs/hooks/useJobs";
 import { getProfileCompleteness } from "../../features/users/utils/profileCompleteness";
 import { useGetCurrentUser } from "../../features/users/hooks/useGetCurrentUser";
 import { useCandidateDashboard } from "../../features/dashboard/hooks/useCandidateDashboard";
-
-/* ------------------------------------------------------------------ */
-/*  Constants & helpers                                                */
-/* ------------------------------------------------------------------ */
-
-type Status =
-  | "Applied"
-  | "In Review"
-  | "Interview"
-  | "Offer"
-  | "Rejected"
-  | "Withdrawn";
-
-const statusLabelMap: Record<ApplicationStatus, Status> = {
-  PENDING: "Applied",
-  REVIEWING: "In Review",
-  SHORTLISTED: "Interview",
-  ACCEPTED: "Offer",
-  REJECTED: "Rejected",
-  WITHDRAWN: "Withdrawn",
-};
-
-const statusStyles: Record<Status, string> = {
-  Interview: "bg-(--accent-light) text-(--accent)",
-  "In Review": "bg-(--warning-bg) text-(--warning)",
-  Applied: "bg-(--bg) text-(--text-secondary)",
-  Offer: "bg-(--success-bg) text-(--success)",
-  Rejected: "bg-(--danger-bg) text-(--danger)",
-  Withdrawn: "bg-slate-200 text-(--text-muted)",
-};
+import {
+  candidateApplicationClass,
+  candidateApplicationLabel,
+} from "../../shared/utils/statusMaps";
 
 const STATIC_TIPS = [
   "Tailor your headline to the role you want, not the job you have now.",
@@ -562,10 +535,10 @@ const CandidateDashboardPage = () => {
 
                     <span
                       className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
-                        statusStyles[statusLabelMap[app.status]]
+                        candidateApplicationClass[app.status]
                       }`}
                     >
-                      {statusLabelMap[app.status]}
+                      {candidateApplicationLabel[app.status]}
                     </span>
                   </Link>
                 ))}

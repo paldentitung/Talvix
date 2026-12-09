@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import prisma from "../../lib/prisma.js";
+import { paginatedFind, paginationPageCount } from "../../utils/pagination.js";
 import { companySelect } from "./company.select.js";
 import { jobSelect } from "../jobs/job.select.js";
 
@@ -21,22 +22,25 @@ export const getCompaniesService = async (
     }),
   };
 
-  const [companies, total] = await Promise.all([
-    prisma.user.findMany({
-      where,
-      select: companySelect,
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      orderBy: [{ recruiterProfile: { companyName: "asc" } }, { id: "asc" }],
-    }),
-    prisma.user.count({ where }),
-  ]);
+  const { items: companies, total } = await paginatedFind({
+    page,
+    limit: pageSize,
+    findMany: ({ skip, take }) =>
+      prisma.user.findMany({
+        where,
+        select: companySelect,
+        skip,
+        take,
+        orderBy: [{ recruiterProfile: { companyName: "asc" } }, { id: "asc" }],
+      }),
+    count: () => prisma.user.count({ where }),
+  });
 
   return {
     companies,
     total,
     page,
-    totalPages: Math.ceil(total / pageSize),
+    totalPages: paginationPageCount(total, pageSize),
   };
 };
 export const getCompanyByIdService = async (recruiterId: string) => {
