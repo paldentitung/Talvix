@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle } from "lucide-react";
 import AuthLayout from "../../../components/layout/AuthLayout";
@@ -7,8 +7,7 @@ import { loginWithGoogle } from "../api/authApi";
 import { useSearchParams } from "react-router-dom";
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
-  const [hasError, setHasError] = useState(false);
-  const [role, setRole] = useState<"CANDIDATE" | "RECRUITER">("CANDIDATE");
+  const [hasError] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -17,7 +16,7 @@ export default function LoginPage() {
     email?: string;
     password?: string;
   }>({});
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   const loginMutation = useLogin();
   const errorMessage = searchParams.get("error");

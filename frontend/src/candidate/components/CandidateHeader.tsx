@@ -1,13 +1,11 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Menu } from "lucide-react";
 import NotificationButton from "../../shared/components/NotificationButton";
-import initials from "../../shared/utils/getInitials";
 import { useNotifications } from "../../features/notification/hooks/useNotifications";
 import { useUnreadNotificationCount } from "../../features/notification/hooks/useUnreadNotificationCount";
 import { useMarkNotificationRead } from "../../features/notification/hooks/useMarkNotificationRead";
 import { useMarkAllNotificationsRead } from "../../features/notification/hooks/useMarkAllNotificationsRead";
 import Avatar from "../../shared/components/Avatar";
-import { assetUrl } from "../../shared/utils/assetUrl";
 import { useGetCurrentUser } from "../../features/users/hooks/useGetCurrentUser";
 
 const pageMeta: Record<string, { title: string; subtitle: string }> = {
@@ -56,7 +54,7 @@ type Props = {
   avatarUrl?: string | null;
 };
 
-const CandidateHeader = ({ onMenuClick, avatarUrl }: Props) => {
+const CandidateHeader = ({ onMenuClick }: Props) => {
   const { data: currentUser } = useGetCurrentUser();
   const { pathname } = useLocation();
   const { title, subtitle } = getMeta(pathname);

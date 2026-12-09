@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Search, ChevronDown } from "lucide-react";
 import { useUsers } from "../../features/users/hooks/useUsers";
 import Pagination from "../../shared/components/Pagination";

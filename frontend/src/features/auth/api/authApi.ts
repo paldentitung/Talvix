@@ -4,8 +4,7 @@ import type {
   LoginRequest,
   ResetPasswordRequest,
 } from "../types/auth.types";
-import type { ApiResponse } from "../../../shared/types/api.types";
-import type { User } from "../../users/types/user.types";
+
 export const register = async (data: RegisterRequest) => {
   return request(
     "/auth/register",

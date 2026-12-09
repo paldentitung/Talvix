@@ -7,7 +7,6 @@ import {
   Mail,
   MapPin,
   Phone,
-  ShieldAlert,
   Sparkles,
   ExternalLink,
 } from "lucide-react";

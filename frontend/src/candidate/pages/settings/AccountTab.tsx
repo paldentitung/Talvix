@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { User2, Plus, X, Loader2, Upload, FileText } from "lucide-react";
 import toast from "react-hot-toast";
 import { useUserUpdateProfile } from "../../../features/users/hooks/useUpdateUserProfile";
@@ -22,7 +22,6 @@ export default function AccountTab({ user }: { user: User }) {
   const [f, setF] = useState(initial);
   const [newSkill, setNewSkill] = useState("");
 
-  const fileRef = useRef<HTMLInputElement>(null);
   const uploadMut = useUploadResume();
   const userMut = useUserUpdateProfile();
   const candMut = useUpdateCandidateProfile();
