@@ -1,14 +1,19 @@
 // features/companies/types/company.types.ts
 
 import type { AccountStatus } from "../../users/types/user.types";
+import type {
+  EmploymentType,
+  ExperienceLevel,
+  WorkMode,
+} from "../../jobs/types/job.types";
 
 export interface CompanyJobSummary {
   id: string;
   title: string;
   location: string;
-  workMode: "ONSITE" | "REMOTE" | "HYBRID";
-  employmentType: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERNSHIP";
-  experienceLevel: "ENTRY" | "MID" | "SENIOR" | "LEAD";
+  workMode: WorkMode;
+  employmentType: EmploymentType;
+  experienceLevel: ExperienceLevel;
   createdAt: string;
 }
 

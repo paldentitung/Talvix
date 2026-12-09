@@ -1,7 +1,9 @@
 import type { User } from "../../users/types/user.types";
 import type { UserRole } from "../../../shared/types/user.types";
-import type { JobStatus } from "../../jobs/types/job.types";
+import type { EmploymentType, JobStatus } from "../../jobs/types/job.types";
 import type { ApplicationStatus } from "../../applications/types/application.types";
+
+export type { EmploymentType };
 
 export type DashboardOverview = {
   totalUsers: number;
@@ -39,12 +41,6 @@ export type AdminDashboard = {
   newUsers: User[];
   pendingReportsList: PendingReportItem[];
 };
-
-export type EmploymentType =
-  | "FULL_TIME"
-  | "PART_TIME"
-  | "CONTRACT"
-  | "INTERNSHIP";
 
 export type PipelineStage =
   | "PENDING"
