@@ -8,6 +8,11 @@ import {
   AdminJobFilters,
 } from "./job.types.js";
 import AppError from "../../utils/AppError.js";
+import {
+  paginatedFind,
+  paginationFlags,
+  paginationPageCount,
+} from "../../utils/pagination.js";
 import { Prisma } from "@prisma/client";
 import { buildJobWhere, queryJobs, SORTS } from "./jobs.query.js";
 
@@ -33,8 +38,6 @@ export const getRecruiterJobsService = async (
   status?: string,
   employmentType?: string,
 ) => {
-  const skip = (page - 1) * limit;
-
   const where: Prisma.JobWhereInput = {
     ...(userRole === "ADMIN" ? {} : { recruiterId: userId }),
 
@@ -53,19 +56,21 @@ export const getRecruiterJobsService = async (
     }),
   };
 
-  const [jobs, total] = await Promise.all([
-    prisma.job.findMany({
-      where,
-      select: jobSelect,
-      skip,
-      take: limit,
-      orderBy: {
-        createdAt: "desc",
-      },
-    }),
-
-    prisma.job.count({ where }),
-  ]);
+  const { items: jobs, total } = await paginatedFind({
+    page,
+    limit,
+    findMany: ({ skip, take }) =>
+      prisma.job.findMany({
+        where,
+        select: jobSelect,
+        skip,
+        take,
+        orderBy: {
+          createdAt: "desc",
+        },
+      }),
+    count: () => prisma.job.count({ where }),
+  });
 
   const counts = await prisma.application.groupBy({
     by: ["jobId"],
@@ -84,15 +89,18 @@ export const getRecruiterJobsService = async (
     applicationsCount: countMap.get(job.id) ?? 0,
   }));
 
+  const totalPages = paginationPageCount(total, limit);
+  const { hasNextPage, hasPreviousPage } = paginationFlags(page, totalPages);
+
   return {
     jobs: jobsWithApplications,
     pagination: {
       page,
       limit,
       total,
-      totalPages: Math.ceil(total / limit),
-      hasNextPage: page < Math.ceil(total / limit),
-      hasPreviousPage: page > 1,
+      totalPages,
+      hasNextPage,
+      hasPreviousPage,
     },
   };
 };

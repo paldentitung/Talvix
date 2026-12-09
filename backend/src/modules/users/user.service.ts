@@ -1,5 +1,10 @@
 import prisma from "../../lib/prisma.js";
 import AppError from "../../utils/AppError.js";
+import {
+  paginatedFind,
+  paginationFlags,
+  paginationPageCount,
+} from "../../utils/pagination.js";
 import bcrypt from "bcrypt";
 import { toUserResponse } from "./user.mapper.js";
 import { userResponseSelect } from "./user.select.js";
@@ -34,19 +39,22 @@ export const getUsersService = async (
     }),
   };
 
-  const [users, totalUsers] = await Promise.all([
-    prisma.user.findMany({
-      where,
-      select: userResponseSelect,
-      skip: (page - 1) * limit,
-      take: limit,
-      orderBy: { createdAt: "desc" },
-    }),
+  const { items: users, total: totalUsers } = await paginatedFind({
+    page,
+    limit,
+    findMany: ({ skip, take }) =>
+      prisma.user.findMany({
+        where,
+        select: userResponseSelect,
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+      }),
+    count: () => prisma.user.count({ where }),
+  });
 
-    prisma.user.count({ where }),
-  ]);
-
-  const totalPages = Math.ceil(totalUsers / limit);
+  const totalPages = paginationPageCount(totalUsers, limit);
+  const { hasNextPage, hasPreviousPage } = paginationFlags(page, totalPages);
 
   return {
     users: users.map(toUserResponse),
@@ -55,8 +63,8 @@ export const getUsersService = async (
       limit,
       totalUsers,
       totalPages,
-      hasNextPage: page < totalPages,
-      hasPreviousPage: page > 1,
+      hasNextPage,
+      hasPreviousPage,
     },
   };
 };

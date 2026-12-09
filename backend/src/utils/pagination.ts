@@ -53,6 +53,21 @@ function parseLimit(
   return clamp(parsed, 1, maxLimit);
 }
 
+export function paginationSkip(page: number, limit: number) {
+  return (page - 1) * limit;
+}
+
+export function paginationPageCount(total: number, limit: number) {
+  return Math.ceil(total / limit);
+}
+
+export function paginationFlags(page: number, totalPages: number) {
+  return {
+    hasNextPage: page < totalPages,
+    hasPreviousPage: page > 1,
+  };
+}
+
 export function parsePagination(
   query: object,
   options: PaginationOptions = {},
@@ -71,6 +86,23 @@ export function parsePagination(
   return {
     page,
     limit,
-    skip: (page - 1) * limit,
+    skip: paginationSkip(page, limit),
   };
+}
+
+export async function paginatedFind<T>(options: {
+  page: number;
+  limit: number;
+  findMany: (range: { skip: number; take: number }) => Promise<T[]>;
+  count: () => Promise<number>;
+}) {
+  const [items, total] = await Promise.all([
+    options.findMany({
+      skip: paginationSkip(options.page, options.limit),
+      take: options.limit,
+    }),
+    options.count(),
+  ]);
+
+  return { items, total };
 }

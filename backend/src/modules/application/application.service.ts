@@ -1,6 +1,11 @@
 import prisma from "../../lib/prisma.js";
 import AppError from ".././../utils/AppError.js";
 import {
+  paginatedFind,
+  paginationFlags,
+  paginationPageCount,
+} from "../../utils/pagination.js";
+import {
   CreateApplicationInput,
   UpdateApplicationInput,
 } from "./application.types.js";
@@ -10,19 +15,19 @@ import { NotificationType } from "@prisma/client";
 import { applicantListSelect } from "../users/user.select.js";
 
 export const getApplicationsService = async (page = 1, limit = 10) => {
-  const skip = (page - 1) * limit;
-
-  const [applications, total] = await Promise.all([
-    prisma.application.findMany({
-      skip,
-      take: limit,
-      orderBy: {
-        appliedAt: "desc",
-      },
-    }),
-
-    prisma.application.count(),
-  ]);
+  const { items: applications, total } = await paginatedFind({
+    page,
+    limit,
+    findMany: ({ skip, take }) =>
+      prisma.application.findMany({
+        skip,
+        take,
+        orderBy: {
+          appliedAt: "desc",
+        },
+      }),
+    count: () => prisma.application.count(),
+  });
 
   return {
     applications,
@@ -30,7 +35,7 @@ export const getApplicationsService = async (page = 1, limit = 10) => {
       page,
       limit,
       total,
-      totalPages: Math.ceil(total / limit),
+      totalPages: paginationPageCount(total, limit),
     },
   };
 };
@@ -45,7 +50,6 @@ export const getRecruiterApplicationsService = async (
     search?: string;
   } = {},
 ) => {
-  const skip = (page - 1) * limit;
   const term = filters.search?.trim();
 
   const where: Prisma.ApplicationWhereInput = {
@@ -63,24 +67,26 @@ export const getRecruiterApplicationsService = async (
     }),
   };
 
-  const [applications, total] = await Promise.all([
-    prisma.application.findMany({
-      where,
-      skip,
-      take: limit,
-      orderBy: [{ appliedAt: "desc" }, { id: "asc" }],
-      select: {
-        id: true,
-        status: true,
-        appliedAt: true,
-        resumeUrl: true,
-        user: { select: applicantListSelect },
-        job: { select: { id: true, title: true } },
-      },
-    }),
-
-    prisma.application.count({ where }),
-  ]);
+  const { items: applications, total } = await paginatedFind({
+    page,
+    limit,
+    findMany: ({ skip, take }) =>
+      prisma.application.findMany({
+        where,
+        skip,
+        take,
+        orderBy: [{ appliedAt: "desc" }, { id: "asc" }],
+        select: {
+          id: true,
+          status: true,
+          appliedAt: true,
+          resumeUrl: true,
+          user: { select: applicantListSelect },
+          job: { select: { id: true, title: true } },
+        },
+      }),
+    count: () => prisma.application.count({ where }),
+  });
 
   return {
     applications,
@@ -88,7 +94,7 @@ export const getRecruiterApplicationsService = async (
       page,
       limit,
       total,
-      totalPages: Math.ceil(total / limit),
+      totalPages: paginationPageCount(total, limit),
     },
   };
 };
@@ -157,52 +163,50 @@ export const getMyApplicationsService = async (
   page = 1,
   limit = 10,
 ) => {
-  const skip = (page - 1) * limit;
-
   const where = {
     userId,
   };
 
-  const [applications, total] = await Promise.all([
-    prisma.application.findMany({
-      where,
-      skip,
-      take: limit,
-      orderBy: {
-        appliedAt: "desc",
-      },
-      include: {
-        job: {
-          include: {
-            recruiter: {
-              select: {
-                id: true,
-                firstName: true,
-                lastName: true,
-                avatar: true,
-                recruiterProfile: {
-                  select: {
-                    companyName: true,
-                    companyLogo: true,
-                    companyWebsite: true,
+  const { items: applications, total } = await paginatedFind({
+    page,
+    limit,
+    findMany: ({ skip, take }) =>
+      prisma.application.findMany({
+        where,
+        skip,
+        take,
+        orderBy: {
+          appliedAt: "desc",
+        },
+        include: {
+          job: {
+            include: {
+              recruiter: {
+                select: {
+                  id: true,
+                  firstName: true,
+                  lastName: true,
+                  avatar: true,
+                  recruiterProfile: {
+                    select: {
+                      companyName: true,
+                      companyLogo: true,
+                      companyWebsite: true,
+                    },
                   },
                 },
               },
             },
           },
-        },
-        statusHistory: {
-          orderBy: {
-            createdAt: "asc",
+          statusHistory: {
+            orderBy: {
+              createdAt: "asc",
+            },
           },
         },
-      },
-    }),
-
-    prisma.application.count({
-      where,
-    }),
-  ]);
+      }),
+    count: () => prisma.application.count({ where }),
+  });
 
   return {
     applications,
@@ -210,7 +214,7 @@ export const getMyApplicationsService = async (
       page,
       limit,
       total,
-      totalPages: Math.ceil(total / limit),
+      totalPages: paginationPageCount(total, limit),
     },
   };
 };
@@ -223,8 +227,6 @@ export const getJobApplicationsService = async (
   search = "",
   status?: ApplicationStatus,
 ) => {
-  const skip = (page - 1) * limit;
-
   const job = await prisma.job.findFirst({
     where: {
       id: jobId,
@@ -268,27 +270,32 @@ export const getJobApplicationsService = async (
     }),
   };
 
-  const [applications, total] = await Promise.all([
-    prisma.application.findMany({
-      where,
-      include: {
-        user: { select: applicantListSelect },
-        job: true,
-        statusHistory: {
-          orderBy: {
-            createdAt: "asc",
+  const { items: applications, total } = await paginatedFind({
+    page,
+    limit,
+    findMany: ({ skip, take }) =>
+      prisma.application.findMany({
+        where,
+        include: {
+          user: { select: applicantListSelect },
+          job: true,
+          statusHistory: {
+            orderBy: {
+              createdAt: "asc",
+            },
           },
         },
-      },
-      orderBy: {
-        appliedAt: "desc",
-      },
-      skip,
-      take: limit,
-    }),
+        orderBy: {
+          appliedAt: "desc",
+        },
+        skip,
+        take,
+      }),
+    count: () => prisma.application.count({ where }),
+  });
 
-    prisma.application.count({ where }),
-  ]);
+  const totalPages = paginationPageCount(total, limit);
+  const { hasNextPage, hasPreviousPage } = paginationFlags(page, totalPages);
 
   return {
     applications,
@@ -296,9 +303,9 @@ export const getJobApplicationsService = async (
       page,
       limit,
       total,
-      totalPages: Math.ceil(total / limit),
-      hasNextPage: page < Math.ceil(total / limit),
-      hasPreviousPage: page > 1,
+      totalPages,
+      hasNextPage,
+      hasPreviousPage,
     },
   };
 };

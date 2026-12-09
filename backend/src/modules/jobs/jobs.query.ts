@@ -1,5 +1,6 @@
 import prisma from "../../lib/prisma.js";
 import type { Prisma } from "@prisma/client";
+import { paginatedFind, paginationPageCount } from "../../utils/pagination.js";
 import { jobSelect } from "./job.select.js";
 import type { JobFilters, JobStatus } from "./job.types.js";
 
@@ -56,15 +57,18 @@ export const queryJobs = async (
     { id: "desc" },
   ],
 ) => {
-  const [jobs, total] = await Promise.all([
-    prisma.job.findMany({
-      where,
-      select: jobSelect,
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      orderBy,
-    }),
-    prisma.job.count({ where }),
-  ]);
-  return { jobs, total, page, totalPages: Math.ceil(total / pageSize) };
+  const { items: jobs, total } = await paginatedFind({
+    page,
+    limit: pageSize,
+    findMany: ({ skip, take }) =>
+      prisma.job.findMany({
+        where,
+        select: jobSelect,
+        skip,
+        take,
+        orderBy,
+      }),
+    count: () => prisma.job.count({ where }),
+  });
+  return { jobs, total, page, totalPages: paginationPageCount(total, pageSize) };
 };
