@@ -13,7 +13,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useUpdateRecruiterProfile } from "../../features/users/hooks/useUpdateRecruiterProfile";
 import { useRecruiterLogo } from "../../features/users/hooks/useRecruiterLogo";
 import Modal from "../../components/ui/Modal";
-import { useGetCurrentUser } from "../../features/users/hooks/useGetCurrentUser";
+import {
+  currentUserQueryKey,
+  useGetCurrentUser,
+} from "../../features/users/hooks/useGetCurrentUser";
 
 type CompanyProfile = {
   name: string;
@@ -159,7 +162,7 @@ const CompanyProfilePage = () => {
 
     try {
       await updateLogoMutation.mutateAsync(file);
-      await queryClient.invalidateQueries({ queryKey: ["me"] });
+      await queryClient.invalidateQueries({ queryKey: currentUserQueryKey });
       toast.success("Logo updated");
     } catch (error) {
       toast.error(
@@ -196,7 +199,7 @@ const CompanyProfilePage = () => {
         companyIndustry: draft.industry,
         companySize: draft.size,
       });
-      await queryClient.invalidateQueries({ queryKey: ["me"] });
+      await queryClient.invalidateQueries({ queryKey: currentUserQueryKey });
       toast.success("Company profile updated");
     } catch (err) {
       toast.error(

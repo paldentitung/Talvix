@@ -1,7 +1,6 @@
 import express from "express";
 import {
   forgotPasswordController,
-  getMeController,
   loginController,
   logoutController,
   registerController,
@@ -22,7 +21,6 @@ import {
 
 const router = express.Router();
 
-router.get("/me", requireAuth, asyncHandler(getMeController));
 router.post("/register", registerLimiter, asyncHandler(registerController));
 router.get(
   "/verify-email/:token",

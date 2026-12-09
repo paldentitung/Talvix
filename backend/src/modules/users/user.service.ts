@@ -535,7 +535,7 @@ export const deleteCandidateExperienceService = async (
   return { message: "Experience deleted successfully" };
 };
 export const getUserInformationService = async (userId: string) => {
-  const user = await prisma.user.findFirst({
+  const user = await prisma.user.findUnique({
     where: {
       id: userId,
     },
@@ -543,7 +543,7 @@ export const getUserInformationService = async (userId: string) => {
   });
 
   if (!user) {
-    throw new AppError("User not found", 400);
+    throw new AppError("User not found", 404);
   }
 
   return toUserResponse(user);
