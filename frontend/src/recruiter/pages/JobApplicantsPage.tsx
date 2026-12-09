@@ -23,21 +23,10 @@ import ReportModal from "../../features/reports/components/ReportModal";
 import Avatar from "../../shared/components/Avatar";
 import Pagination from "../../shared/components/Pagination";
 import { useDebouncedValue } from "../../shared/hooks/useDebouncedValue";
+import { assetUrl } from "../../shared/utils/assetUrl";
 
-const API_BASE_URL = import.meta.env.VITE_API_BACKEND_URL;
-
-const getResumeUrl = (resumeUrl: string | null): string | null => {
-  if (!resumeUrl) return null;
-  if (resumeUrl.startsWith("http")) return resumeUrl;
-  return `${API_BASE_URL}${resumeUrl}`;
-};
 const getInitials = (first: string, last: string): string => {
   return `${first?.[0] ?? ""}${last?.[0] ?? ""}`.toUpperCase() || "?";
-};
-const getAvatarUrl = (avatar: string | null): string | null => {
-  if (!avatar) return null;
-  if (avatar.startsWith("http")) return avatar;
-  return `${API_BASE_URL}${avatar}`;
 };
 const toApplicant = (raw: RawApplication): Applicant => {
   return {
@@ -53,10 +42,10 @@ const toApplicant = (raw: RawApplication): Applicant => {
     currentCompany: raw.user.title ?? "Not specified",
     location: raw.user.location ?? raw.job.location,
     skills: raw.job.skills ?? [],
-    resumeUrl: getResumeUrl(raw.resumeUrl),
+    resumeUrl: assetUrl(raw.resumeUrl),
     coverLetter: raw.coverLetter,
     email: raw.user.email,
-    avatar: getAvatarUrl(raw.user.avatar),
+    avatar: assetUrl(raw.user.avatar),
   };
 };
 

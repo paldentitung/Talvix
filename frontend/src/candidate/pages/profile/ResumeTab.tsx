@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { useUploadResume } from "../../../features/users/hooks/useUploadResume";
 import { useRemoveResume } from "../../../features/users/hooks/useRemoveResume";
 import { Title, cardCls, iconBtn } from "./shared";
+import { assetUrl } from "../../../shared/utils/assetUrl";
 
 const MAX_SIZE = 5 * 1024 * 1024;
 
@@ -70,7 +71,7 @@ export default function ResumeTab({ resumeUrl }: { resumeUrl: string | null }) {
           {/* Always a row, never shrinks */}
           <div className="flex shrink-0 items-center gap-2">
             <a
-              href={`${import.meta.env.VITE_API_BACKEND_URL}${resumeUrl}`}
+              href={assetUrl(resumeUrl) ?? "#"}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="View resume"

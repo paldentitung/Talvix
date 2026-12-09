@@ -7,6 +7,7 @@ import { useUpdateAvatar } from "../../features/users/hooks/useUpdateAvatar";
 import { useRemoveAvatar } from "../../features/users/hooks/useRemoveAvatar";
 import ChangePasswordCard from "../../shared/components/ChangePasswordCard";
 import initials from "../../shared/utils/getInitials";
+import { assetUrl } from "../../shared/utils/assetUrl";
 
 type AdminTabId = "profile" | "security";
 
@@ -189,7 +190,7 @@ const AdminProfileSection = () => {
           <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-(--primary) text-2xl font-semibold text-white">
             {currentUser?.avatar ? (
               <img
-                src={`${import.meta.env.VITE_API_BACKEND_URL}${currentUser.avatar}`}
+                src={assetUrl(currentUser.avatar) ?? ""}
                 alt="Admin avatar"
                 className="size-full object-cover"
               />

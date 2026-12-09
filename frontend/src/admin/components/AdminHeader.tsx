@@ -8,6 +8,7 @@ import { useUnreadNotificationCount } from "../../features/notification/hooks/us
 import { useMarkNotificationRead } from "../../features/notification/hooks/useMarkNotificationRead";
 import { useMarkAllNotificationsRead } from "../../features/notification/hooks/useMarkAllNotificationsRead";
 import NotificationButton from "../../shared/components/NotificationButton";
+import { assetUrl } from "../../shared/utils/assetUrl";
 
 import { Link } from "react-router-dom";
 const pageMeta: Record<string, { title: string; subtitle: string }> = {
@@ -56,9 +57,7 @@ const AdminHeader = ({ onMenuClick }: { onMenuClick?: () => void }) => {
   const { data: currentUser } = useGetCurrentUser();
   const [imageError, setImageError] = useState(false);
 
-  const avatarUrl = currentUser?.avatar
-    ? `${import.meta.env.VITE_API_BACKEND_URL}${currentUser.avatar}`
-    : null;
+  const avatarUrl = assetUrl(currentUser?.avatar);
   const { data: notifications = [] } = useNotifications();
   const { data: unreadCount = 0 } = useUnreadNotificationCount();
   const { mutate: markAsRead } = useMarkNotificationRead();

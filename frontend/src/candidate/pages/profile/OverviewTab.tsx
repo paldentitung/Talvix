@@ -7,6 +7,7 @@ import {
   Plus,
 } from "lucide-react";
 import { Title, cardCls, range } from "./shared";
+import { assetUrl } from "../../../shared/utils/assetUrl";
 import type { Entry, Tab } from "./shared";
 
 /* Timeline used by Experience and Education (presentation only) */
@@ -59,9 +60,7 @@ export default function OverviewTab({
   go: (t: Tab) => void;
 }) {
   const resumeUrl = user.resumeUrl ?? null;
-  const resumeFullUrl = resumeUrl
-    ? `${import.meta.env.VITE_API_BACKEND_URL}${resumeUrl}`
-    : null;
+  const resumeFullUrl = assetUrl(resumeUrl);
   const skills: string[] = user.skills ?? [];
 
   const checks: { label: string; done: unknown; tab: Tab }[] = [

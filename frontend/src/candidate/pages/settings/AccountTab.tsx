@@ -6,6 +6,7 @@ import { useUpdateCandidateProfile } from "../../../features/users/hooks/useUpda
 import { useUploadResume } from "../../../features/users/hooks/useUploadResume";
 import { Card, FieldLabel, SectionHeading, TextField } from "./shared";
 import type { User } from "../../../features/users/types/user.types";
+import { assetUrl } from "../../../shared/utils/assetUrl";
 
 export default function AccountTab({ user }: { user: User }) {
   const initial = {
@@ -145,7 +146,7 @@ export default function AccountTab({ user }: { user: User }) {
                 />
                 {user.resumeUrl ? (
                   <a
-                    href={`${import.meta.env.VITE_API_BACKEND_URL}${user.resumeUrl}`}
+                    href={assetUrl(user.resumeUrl) ?? "#"}
                     target="_blank"
                     rel="noreferrer"
                     onClick={(e) => e.stopPropagation()} // open the file, don't open the picker

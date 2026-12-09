@@ -17,6 +17,7 @@ import { useWithdrawApplication } from "../../features/applications/hooks/useWit
 import Modal from "../../components/ui/Modal";
 import { Link } from "react-router-dom";
 import Pagination from "../../shared/components/Pagination";
+import { assetUrl } from "../../shared/utils/assetUrl";
 type Status =
   | "Applied"
   | "In Review"
@@ -217,7 +218,11 @@ export default function CandidateApplicationsPage() {
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-slate-100">
                   {app.job.recruiter?.recruiterProfile?.companyLogo ? (
                     <img
-                      src={`${import.meta.env.VITE_API_BACKEND_URL}${app.job.recruiter.recruiterProfile.companyLogo}`}
+                      src={
+                        assetUrl(
+                          app.job.recruiter.recruiterProfile.companyLogo,
+                        ) ?? ""
+                      }
                       alt={app.job.recruiter.companyName ?? "Company logo"}
                       className="h-full w-full object-cover"
                     />

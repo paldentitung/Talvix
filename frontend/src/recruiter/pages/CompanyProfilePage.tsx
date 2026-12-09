@@ -17,6 +17,7 @@ import {
   currentUserQueryKey,
   useGetCurrentUser,
 } from "../../features/users/hooks/useGetCurrentUser";
+import { assetUrl } from "../../shared/utils/assetUrl";
 
 type CompanyProfile = {
   name: string;
@@ -219,11 +220,7 @@ const CompanyProfilePage = () => {
     .join("")
     .toUpperCase();
 
-  const logoSrc = logoPreview
-    ? logoPreview
-    : draft.logo
-      ? `${import.meta.env.VITE_API_BACKEND_URL}${draft.logo}`
-      : null;
+  const logoSrc = assetUrl(logoPreview || draft.logo);
 
   if (isUserLoading) {
     return (
