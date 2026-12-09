@@ -584,65 +584,62 @@ describe("PATCH /api/applications/:id/status", () => {
 
     expect(recruiter).not.toBeNull();
 
-    // Find candidate
-    const candidate = await prisma.user.findUnique({
-      where: {
-        email: process.env.TEST_CANDIDATE_EMAIL,
-      },
-    });
-
-    expect(candidate).not.toBeNull();
-
-    // Find an OPEN test job that the candidate has NOT already applied to
-    const job = await prisma.job.findFirst({
-      where: {
-        recruiterId: recruiter!.id,
+    const job = await prisma.job.create({
+      data: {
+        title: "Recruiter Status Test Job",
+        description: "Job created for the status update test",
+        salaryMin: 50000,
+        salaryMax: 80000,
+        currency: "NPR",
+        location: "Kathmandu, Nepal",
+        workMode: "REMOTE",
+        employmentType: "FULL_TIME",
+        experienceLevel: "ENTRY",
+        skills: ["React"],
+        openings: 1,
+        deadline: new Date("2026-12-31"),
+        featured: false,
         status: "OPEN",
-        title: {
-          startsWith: "Test Job",
-        },
-        applications: {
-          none: {
-            userId: candidate!.id,
-          },
-        },
+        recruiterId: recruiter!.id,
       },
     });
 
-    expect(job).not.toBeNull();
-
-    // Login as candidate
-    const candidateLogin = await request(app).post("/api/auth/login").send({
-      email: process.env.TEST_CANDIDATE_EMAIL,
-      password: process.env.TEST_CANDIDATE_PASSWORD,
-    });
-
-    expect(candidateLogin.status).toBe(200);
-
-    const candidateCookies = candidateLogin.headers["set-cookie"];
-
-    // Candidate applies
-    const applicationResponse = await request(app)
-      .post("/api/applications")
-      .set("Cookie", candidateCookies)
-      .field("jobId", job!.id)
-      .field("coverLetter", "Test application")
-      .attach("resume", Buffer.from("test resume"), "test-resume.pdf");
-
-    expect(applicationResponse.status).toBe(201);
-
-    const application = applicationResponse.body.data;
-
-    expect(application).toBeDefined();
-
-    // Recruiter changes status
-    const response = await request(app)
-      .patch(`/api/applications/${application.id}/status`)
-      .set("Cookie", recruiterCookies)
-      .send({
-        status: "REVIEWING",
+    try {
+      // Login as candidate
+      const candidateLogin = await request(app).post("/api/auth/login").send({
+        email: process.env.TEST_CANDIDATE_EMAIL,
+        password: process.env.TEST_CANDIDATE_PASSWORD,
       });
 
-    expect(response.status).toBe(200);
+      expect(candidateLogin.status).toBe(200);
+
+      const candidateCookies = candidateLogin.headers["set-cookie"];
+
+      // Candidate applies
+      const applicationResponse = await request(app)
+        .post("/api/applications")
+        .set("Cookie", candidateCookies)
+        .field("jobId", job.id)
+        .field("coverLetter", "Test application")
+        .attach("resume", Buffer.from("test resume"), "test-resume.pdf");
+
+      expect(applicationResponse.status).toBe(201);
+
+      const application = applicationResponse.body.data;
+
+      expect(application).toBeDefined();
+
+      // Recruiter changes status
+      const response = await request(app)
+        .patch(`/api/applications/${application.id}/status`)
+        .set("Cookie", recruiterCookies)
+        .send({
+          status: "REVIEWING",
+        });
+
+      expect(response.status).toBe(200);
+    } finally {
+      await prisma.job.delete({ where: { id: job.id } });
+    }
   });
 });
