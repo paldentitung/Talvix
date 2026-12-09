@@ -3,10 +3,13 @@ import {
   getCompaniesService,
   getCompanyByIdService,
 } from "./company.service.js";
+import { parsePagination } from "../../utils/pagination.js";
 
 export const getCompaniesController = async (req: Request, res: Response) => {
-  const page = Number(req.query.page) || 1;
-  const pageSize = Number(req.query.pageSize) || 12;
+  const { page, limit: pageSize } = parsePagination(req.query, {
+    limitKey: "pageSize",
+    defaultLimit: 12,
+  });
   const search = req.query.search as string | undefined;
 
   const isVerified =

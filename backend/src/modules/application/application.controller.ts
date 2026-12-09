@@ -12,13 +12,13 @@ import {
 } from "./application.service.js";
 import { Request, Response } from "express";
 import prisma from "../../lib/prisma.js";
+import { parsePagination } from "../../utils/pagination.js";
 
 export const getApplicationsController = async (
   req: Request,
   res: Response,
 ) => {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
+  const { page, limit } = parsePagination(req.query);
   const result = await getApplicationsService(page, limit);
 
   res.status(200).json({
@@ -33,8 +33,7 @@ export const getRecruiterApplicationsController = async (
   res: Response,
 ) => {
   const recruiterId = req.user!.id;
-  const page = Math.max(1, Number(req.query.page) || 1);
-  const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10));
+  const { page, limit } = parsePagination(req.query, { maxLimit: 50 });
 
   const { jobId, status, search } = req.query;
 
@@ -81,8 +80,7 @@ export const getMyApplicationsController = async (
   res: Response,
 ) => {
   const userId = req.user!.id;
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
+  const { page, limit } = parsePagination(req.query);
 
   const result = await getMyApplicationsService(userId, page, limit);
 
@@ -99,8 +97,7 @@ export const getJobApplicationsController = async (
 ) => {
   const { jobId } = req.params;
 
-  const page = Math.max(1, Number(req.query.page) || 1);
-  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
+  const { page, limit } = parsePagination(req.query, { maxLimit: 100 });
 
   const search = (req.query.search as string | undefined)?.trim() ?? "";
   const status = req.query.status as ApplicationStatus | undefined;

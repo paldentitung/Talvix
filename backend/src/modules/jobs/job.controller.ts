@@ -13,9 +13,11 @@ import {
   getCandidateJobsService,
 } from "./job.service.js";
 import { jobFiltersSchema } from "./job.types.js";
+import { parsePagination } from "../../utils/pagination.js";
 export const getPublicJobsController = async (req: Request, res: Response) => {
-  const page = Number(req.query.page) || 1;
-  const pageSize = Number(req.query.pageSize) || 10;
+  const { page, limit: pageSize } = parsePagination(req.query, {
+    limitKey: "pageSize",
+  });
   const search = req.query.search as string | undefined;
 
   const parsed = jobFiltersSchema.safeParse(req.query);
@@ -64,8 +66,7 @@ export const getRecruiterJobsController = async (
   const userId = req.user?.id;
   const userRole = req.user?.role;
 
-  const page = Math.max(1, Number(req.query.page) || 1);
-  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
+  const { page, limit } = parsePagination(req.query, { maxLimit: 100 });
 
   const search = (req.query.search as string | undefined)?.trim() ?? "";
   const status = req.query.status as string | undefined;
@@ -169,8 +170,9 @@ export const getSavedJobsController = async (req: Request, res: Response) => {
   });
 };
 export const getAdminJobsController = async (req: Request, res: Response) => {
-  const page = Number(req.query.page) || 1;
-  const pageSize = Number(req.query.pageSize) || 10;
+  const { page, limit: pageSize } = parsePagination(req.query, {
+    limitKey: "pageSize",
+  });
   const search = req.query.search as string | undefined;
 
   const parsed = jobFiltersSchema.safeParse(req.query);
@@ -194,8 +196,9 @@ export const getCandidateJobsController = async (
   req: Request,
   res: Response,
 ) => {
-  const page = Number(req.query.page) || 1;
-  const pageSize = Number(req.query.pageSize) || 10;
+  const { page, limit: pageSize } = parsePagination(req.query, {
+    limitKey: "pageSize",
+  });
   const search = req.query.search as string | undefined;
 
   const parsed = jobFiltersSchema.safeParse(req.query);
