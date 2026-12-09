@@ -13,13 +13,10 @@ import type { Job } from "../features/jobs/types/job.types";
 import { useJob } from "../features/jobs/hooks/useJob";
 import JobActionsSidebar from "../features/jobs/components/JobActionsSidebar";
 import formatSalary from "../shared/utils/formatSalary";
-type JobStatus = Job["status"];
-
-const statusStyles: Record<JobStatus, string> = {
-  OPEN: "bg-(--success-bg) text-(--success)",
-  DRAFT: "bg-(--border) text-(--text-secondary)",
-  CLOSED: "bg-(--danger-bg) text-(--danger)",
-};
+import {
+  recruiterJobClass,
+  recruiterJobLabel,
+} from "../shared/utils/statusMaps";
 
 const employmentLabels: Record<Job["employmentType"], string> = {
   FULL_TIME: "Full-time",
@@ -145,9 +142,9 @@ const JobDetailPage = () => {
           </div>
 
           <span
-            className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[job.status]}`}
+            className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${recruiterJobClass[job.status]}`}
           >
-            {job.status.charAt(0) + job.status.slice(1).toLowerCase()}
+            {recruiterJobLabel[job.status]}
           </span>
         </div>
 

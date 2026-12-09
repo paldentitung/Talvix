@@ -21,6 +21,7 @@ import toast from "react-hot-toast";
 import Avatar from "../../shared/components/Avatar";
 import { assetUrl } from "../../shared/utils/assetUrl";
 import StatusBadge from "../../shared/components/StatusBadge";
+import { statusLabel } from "../../shared/utils/statusMaps";
 import BottomSheet from "../../components/ui/BottomSheet";
 import ApplicationDetailView from "../../features/applications/components/ApplicationDetailView";
 import Button from "../../components/ui/Button";
@@ -32,15 +33,6 @@ const STATUS_FILTERS: ApplicationStatus[] = [
   "ACCEPTED",
   "REJECTED",
 ];
-
-const STATUS_LABEL: Record<ApplicationStatus, string> = {
-  PENDING: "Pending",
-  REVIEWING: "Reviewing",
-  SHORTLISTED: "Shortlisted",
-  ACCEPTED: "Accepted",
-  REJECTED: "Rejected",
-  WITHDRAWN: "Withdrawn",
-};
 
 const NEXT_STEP: Partial<
   Record<ApplicationStatus, { label: string; to: ApplicationStatus }>
@@ -142,7 +134,7 @@ const AllApplicantsPage = () => {
     timers.current.delete(id);
     try {
       await updateStatus({ applicationId: id, status: to });
-      toast.success(`Marked as ${STATUS_LABEL[to]}`);
+      toast.success(`Marked as ${statusLabel[to]}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed to update");
     } finally {
@@ -166,7 +158,7 @@ const AllApplicantsPage = () => {
     toast(
       (t) => (
         <span className="flex items-center gap-3 text-sm">
-          Marked as {STATUS_LABEL[to]}
+          Marked as {statusLabel[to]}
           <button
             type="button"
             className="font-semibold text-(--primary) hover:underline"
@@ -268,7 +260,7 @@ const AllApplicantsPage = () => {
                         }
                   }
                 >
-                  {s ? STATUS_LABEL[s] : "All"}
+                  {s ? statusLabel[s] : "All"}
                 </button>
               );
             })}

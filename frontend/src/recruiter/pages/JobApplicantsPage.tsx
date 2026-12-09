@@ -24,6 +24,8 @@ import Avatar from "../../shared/components/Avatar";
 import Pagination from "../../shared/components/Pagination";
 import { useDebouncedValue } from "../../shared/hooks/useDebouncedValue";
 import { assetUrl } from "../../shared/utils/assetUrl";
+import StatusBadge from "../../shared/components/StatusBadge";
+import { statusLabel } from "../../shared/utils/statusMaps";
 
 const getInitials = (first: string, last: string): string => {
   return `${first?.[0] ?? ""}${last?.[0] ?? ""}`.toUpperCase() || "?";
@@ -47,19 +49,6 @@ const toApplicant = (raw: RawApplication): Applicant => {
     email: raw.user.email,
     avatar: assetUrl(raw.user.avatar),
   };
-};
-
-const statusStyles: Record<ApplicationStatus, string> = {
-  PENDING: "bg-(--border) text-(--text-secondary)",
-  REVIEWING: "bg-(--primary-light) text-(--primary)",
-  SHORTLISTED: "bg-(--success-bg) text-(--success)",
-  REJECTED: "bg-(--danger-bg) text-(--danger)",
-  ACCEPTED: "bg-(--accent-light) text-(--accent)",
-  WITHDRAWN: "bg-(--warning-bg) text-(--warning)",
-};
-
-const statusLabel = (status: ApplicationStatus): string => {
-  return status.charAt(0) + status.slice(1).toLowerCase();
 };
 
 const statusFilters: (ApplicationStatus | "ALL")[] = [
@@ -241,7 +230,7 @@ const JobApplicantsPage = () => {
               >
                 {statusFilters.map((s) => (
                   <option key={s} value={s}>
-                    {s === "ALL" ? "All statuses" : statusLabel(s)}
+                    {s === "ALL" ? "All statuses" : statusLabel[s]}
                   </option>
                 ))}
               </select>
@@ -312,11 +301,10 @@ const JobApplicantsPage = () => {
                       {formatAppliedAt(a.appliedAt)}
                     </span>
 
-                    <span
-                      className={`justify-self-start rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusStyles[status]}`}
-                    >
-                      {statusLabel(status)}
-                    </span>
+                    <StatusBadge
+                      status={status}
+                      className="justify-self-start"
+                    />
 
                     <a
                       href={`mailto:${a.email}`}
@@ -360,11 +348,7 @@ const JobApplicantsPage = () => {
                   <p className="truncate text-sm text-(--text-secondary)">
                     {selected.jobTitle}
                   </p>
-                  <span
-                    className={`mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusStyles[selectedStatus]}`}
-                  >
-                    {statusLabel(selectedStatus)}
-                  </span>
+                  <StatusBadge status={selectedStatus} className="mt-1.5" />
                 </div>
               </div>
 
@@ -472,7 +456,7 @@ const JobApplicantsPage = () => {
                           <span className="absolute bottom-0 left-[3.5px] top-4 w-px bg-(--border)" />
                         )}
                         <p className="font-medium text-(--text-primary)">
-                          {statusLabel(h.status)}
+                          {statusLabel[h.status]}
                         </p>
                         <p className="text-xs text-(--text-muted)">
                           {formatHistoryDate(h.createdAt)}

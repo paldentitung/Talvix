@@ -30,15 +30,7 @@ import {
   EmptyState,
 } from "../../users/components/detail";
 import Button from "../../../components/ui/Button";
-
-const LABEL: Record<ApplicationStatus, string> = {
-  PENDING: "Pending",
-  REVIEWING: "Reviewing",
-  SHORTLISTED: "Shortlisted",
-  ACCEPTED: "Accepted",
-  REJECTED: "Rejected",
-  WITHDRAWN: "Withdrawn",
-};
+import { statusLabel } from "../../../shared/utils/statusMaps";
 
 const formatDateTime = (iso: string) =>
   new Date(iso).toLocaleString(undefined, {
@@ -68,7 +60,7 @@ const ApplicationDetailView = ({ id }: { id: string }) => {
     updateStatus(
       { applicationId: app.id, status: next },
       {
-        onSuccess: () => toast.success(`Marked as ${LABEL[next]}`),
+        onSuccess: () => toast.success(`Marked as ${statusLabel[next]}`),
         onError: (e) =>
           toast.error(e instanceof Error ? e.message : "Failed to update"),
       },
@@ -268,7 +260,7 @@ const ApplicationDetailView = ({ id }: { id: string }) => {
                       <span className="absolute bottom-0 left-[3.5px] top-4 w-px bg-(--border)" />
                     )}
                     <p className="font-medium text-(--text-primary)">
-                      {LABEL[h.status]}
+                      {statusLabel[h.status]}
                     </p>
                     <p className="text-xs text-(--text-muted)">
                       {formatDateTime(h.createdAt)}

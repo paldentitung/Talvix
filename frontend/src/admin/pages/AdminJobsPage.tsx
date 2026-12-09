@@ -9,6 +9,7 @@ import type { Job, JobStatus } from "../../features/jobs/types/job.types";
 import BottomSheet from "../../components/ui/BottomSheet";
 import JobDetailView from "../../features/jobs/components/JobDetailView";
 import StatusBadge from "../../shared/components/StatusBadge";
+import { statusLabel } from "../../shared/utils/statusMaps";
 import Modal from "../../components/ui/Modal";
 import Button from "../../components/ui/Button";
 import relativeTime from "../../shared/utils/relativeTime";
@@ -17,9 +18,9 @@ type Filter = (typeof FILTERS)[number];
 
 const FILTER_LABELS: Record<Filter, string> = {
   All: "All",
-  OPEN: "Live",
-  DRAFT: "Draft",
-  CLOSED: "Closed",
+  OPEN: statusLabel.OPEN,
+  DRAFT: statusLabel.DRAFT,
+  CLOSED: statusLabel.CLOSED,
 };
 
 const PAGE_SIZE = 10;

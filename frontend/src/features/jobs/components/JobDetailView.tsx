@@ -23,23 +23,11 @@ import {
   DetailHeader,
   Chip,
 } from "../../users/components/detail";
-import type { JobStatus } from "../types/job.types";
 import { assetUrl } from "../../../shared/utils/assetUrl";
 import initials from "../../../shared/utils/getInitials";
 import formatSalary from "../../../shared/utils/formatSalary";
 import { formatLabel as label } from "../../../shared/utils/formatLabel";
-
-const STATUS_TONE: Record<JobStatus, string> = {
-  OPEN: "bg-(--success-bg) text-(--success)",
-  DRAFT: "bg-(--warning-bg) text-(--warning)",
-  CLOSED: "bg-(--danger-bg) text-(--danger)",
-};
-
-const STATUS_LABEL: Record<JobStatus, string> = {
-  OPEN: "Live",
-  DRAFT: "Draft",
-  CLOSED: "Closed",
-};
+import { statusClass, statusLabel } from "../../../shared/utils/statusMaps";
 
 const formatDate = (value: string | null | undefined) => {
   if (!value) return null;
@@ -109,9 +97,7 @@ const JobDetailView = ({ id }: { id: string }) => {
             {j.title}
           </h2>
 
-          <Chip className={STATUS_TONE[j.status]}>
-            {STATUS_LABEL[j.status]}
-          </Chip>
+          <Chip className={statusClass[j.status]}>{statusLabel[j.status]}</Chip>
 
           {j.featured && (
             <Chip className="bg-(--warning-bg) text-(--warning)">

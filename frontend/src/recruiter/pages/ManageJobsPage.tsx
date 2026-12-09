@@ -19,12 +19,11 @@ import RowMenu from "../../shared/components/RowMenu";
 import type { RowMenuItem } from "../../shared/components/RowMenu";
 import { useDebouncedValue } from "../../shared/hooks/useDebouncedValue";
 import Pagination from "../../shared/components/Pagination";
+import {
+  recruiterJobClass,
+  recruiterJobLabel,
+} from "../../shared/utils/statusMaps";
 
-const statusStyles: Record<JobStatus, string> = {
-  OPEN: "bg-(--success-bg) text-(--success)",
-  DRAFT: "bg-(--border) text-(--text-secondary)",
-  CLOSED: "bg-(--danger-bg) text-(--danger)",
-};
 const statusActions: Record<
   JobStatus,
   { label: string; next: JobStatus } | null
@@ -235,9 +234,9 @@ const ManageJobsPage = () => {
 
                   <td className="px-4 py-3">
                     <span
-                      className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[job.status]}`}
+                      className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${recruiterJobClass[job.status]}`}
                     >
-                      {job.status.charAt(0) + job.status.slice(1).toLowerCase()}
+                      {recruiterJobLabel[job.status]}
                     </span>
                   </td>
 
@@ -304,9 +303,9 @@ const ManageJobsPage = () => {
                   )}
                 </div>
                 <span
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[job.status]}`}
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${recruiterJobClass[job.status]}`}
                 >
-                  {job.status.charAt(0) + job.status.slice(1).toLowerCase()}
+                  {recruiterJobLabel[job.status]}
                 </span>
               </div>
 
