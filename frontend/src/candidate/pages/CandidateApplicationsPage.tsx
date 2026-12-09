@@ -6,8 +6,6 @@ import {
   Calendar,
   Clock,
   XCircle,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 import type {
   ApplicationStatus,
@@ -18,6 +16,7 @@ import Button from "../../components/ui/Button";
 import { useWithdrawApplication } from "../../features/applications/hooks/useWithdrawApplication";
 import Modal from "../../components/ui/Modal";
 import { Link } from "react-router-dom";
+import Pagination from "../../shared/components/Pagination";
 type Status =
   | "Applied"
   | "In Review"
@@ -257,30 +256,13 @@ export default function CandidateApplicationsPage() {
             </div>
           )}
 
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-[var(--border)] px-4 py-4 sm:px-6">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page <= 1}
-                className="flex items-center gap-1 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-40"
-              >
-                <ChevronLeft size={16} />
-                Prev
-              </button>
-              <span className="text-[13px] text-[var(--text-muted)]">
-                Page {page} of {totalPages}
-              </span>
-              <button
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page >= totalPages}
-                className="flex items-center gap-1 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-40"
-              >
-                Next
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          )}
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            total={totalApplications}
+            itemLabel="applications"
+          />
         </div>
 
         {/* Detail panel — full width when stacked, fixed width from lg up */}

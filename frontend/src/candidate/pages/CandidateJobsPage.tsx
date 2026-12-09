@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Search,
   MapPin,
-  ChevronRight,
   X,
   SlidersHorizontal,
 } from "lucide-react";
@@ -17,6 +16,7 @@ import CandidateJobCard from "../components/CandidateJobCard";
 import { useJobSaveActions } from "../../features/jobs/hooks/useJobSaveActions";
 import { useCandidateJobs } from "../../features/jobs/hooks/useCandidateJobs";
 import { useDebouncedValue } from "../../shared/hooks/useDebouncedValue";
+import Pagination from "../../shared/components/Pagination";
 
 const WORK_MODE_LABEL: Record<WorkMode, string> = {
   REMOTE: "Remote",
@@ -397,38 +397,15 @@ const CandidateJobsPage = () => {
             </div>
           )}
 
-          <div className="mt-6 flex items-center justify-center gap-1.5">
-            <button
-              disabled={page === 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="rounded-(--radius-sm) border border-(--border) px-3 py-1.5 text-sm font-medium text-(--text-secondary) hover:bg-slate-50 disabled:opacity-40"
-            >
-              Previous
-            </button>
-            {Array.from({ length: totalPages }, (_, i) => i + 1)
-              // Keep the pager compact: show up to 5 page numbers around the current one.
-              .filter((p) => Math.abs(p - page) <= 2)
-              .map((p) => (
-                <button
-                  key={p}
-                  onClick={() => setPage(p)}
-                  className={`h-8 w-8 rounded-(--radius-sm) text-sm font-medium ${
-                    p === page
-                      ? "bg-(--primary) text-white"
-                      : "text-(--text-secondary) hover:bg-slate-50"
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
-            <button
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="flex items-center gap-1 rounded-(--radius-sm) border border-(--border) px-3 py-1.5 text-sm font-medium text-(--text-secondary) hover:bg-slate-50 disabled:opacity-40"
-            >
-              Next <ChevronRight size={14} />
-            </button>
-          </div>
+          {!isLoading && !isError && (
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              total={total}
+              itemLabel="jobs"
+            />
+          )}
         </div>
       </div>
     </div>

@@ -4,8 +4,6 @@ import {
   Search,
   Mail,
   FileText,
-  ChevronLeft,
-  ChevronRight,
   ChevronDown,
   Flag,
   MapPin,
@@ -23,6 +21,7 @@ import type {
 import { useUpdateApplicationStatus } from "../../features/applications/hooks/useUpdateApplicationStatus";
 import ReportModal from "../../features/reports/components/ReportModal";
 import Avatar from "../../shared/components/Avatar";
+import Pagination from "../../shared/components/Pagination";
 import { useDebouncedValue } from "../../shared/hooks/useDebouncedValue";
 
 const API_BASE_URL = import.meta.env.VITE_API_BACKEND_URL;
@@ -149,12 +148,6 @@ const JobApplicantsPage = () => {
     setStatusFilter(value);
     setPage(1);
   };
-
-  const pageNumbers = useMemo(() => {
-    return Array.from({ length: totalPages }, (_, i) => i + 1).filter(
-      (p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1,
-    );
-  }, [totalPages, page]);
 
   const setStatusFor = (
     applicantId: string,
@@ -348,54 +341,14 @@ const JobApplicantsPage = () => {
               })}
             </div>
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-(--border) px-4 py-3">
-                <p className="text-xs text-(--text-secondary)">
-                  Page {page} of {totalPages} · {total} total
-                </p>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page === 1 || isFetching}
-                    aria-label="Previous page"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-(--border) text-(--text-secondary) hover:bg-(--bg) hover:text-(--text-primary) disabled:opacity-40 disabled:hover:bg-transparent"
-                  >
-                    <ChevronLeft size={14} />
-                  </button>
-
-                  {pageNumbers.map((p, idx) => (
-                    <span key={p} className="flex items-center">
-                      {idx > 0 && pageNumbers[idx - 1] !== p - 1 && (
-                        <span className="px-1 text-xs text-(--text-muted)">
-                          …
-                        </span>
-                      )}
-                      <button
-                        onClick={() => setPage(p)}
-                        disabled={isFetching}
-                        className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-semibold transition-colors ${
-                          p === page
-                            ? "bg-(--primary) text-white"
-                            : "text-(--text-secondary) hover:bg-(--bg) hover:text-(--text-primary)"
-                        }`}
-                      >
-                        {p}
-                      </button>
-                    </span>
-                  ))}
-
-                  <button
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={page === totalPages || isFetching}
-                    aria-label="Next page"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-(--border) text-(--text-secondary) hover:bg-(--bg) hover:text-(--text-primary) disabled:opacity-40 disabled:hover:bg-transparent"
-                  >
-                    <ChevronRight size={14} />
-                  </button>
-                </div>
-              </div>
-            )}
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              total={total}
+              itemLabel="applicants"
+              isFetching={isFetching}
+            />
           </div>
         </div>
 
