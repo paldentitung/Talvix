@@ -11,6 +11,7 @@ import {
 import AuthLayout from "../../../components/layout/AuthLayout";
 import { useRegister } from "../hooks/useRegister";
 import { loginWithGoogle } from "../api/authApi";
+import { passwordPolicyError } from "../../../shared/utils/passwordPolicy";
 type Role = "seeker" | "employer";
 const ROLE_MAP = {
   seeker: "CANDIDATE",
@@ -44,9 +45,8 @@ export default function RegisterPage() {
     if (!data.email.trim()) next.email = "Email is required";
     else if (!EMAIL_RE.test(data.email))
       next.email = "Enter a valid email address";
-    if (!data.password) next.password = "Password is required";
-    else if (data.password.length < 8)
-      next.password = "Use at least 8 characters";
+    const passwordError = passwordPolicyError(data.password);
+    if (passwordError) next.password = passwordError;
     if (!terms) next.terms = "You must accept the Terms and Privacy Policy";
     return next;
   }
