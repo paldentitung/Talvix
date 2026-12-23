@@ -101,7 +101,9 @@ export const removeAvatar = async () => {
   return request("/users/profile/avatar", { method: "DELETE" }, true);
 };
 
-export const uploadResume = async (file: File) => {
+export const uploadResume = async (
+  file: File,
+): Promise<ApiResponse<{ resumeUrl: string }>> => {
   const formData = new FormData();
 
   formData.append("resume", file);

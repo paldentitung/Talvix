@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { Field, cardCls, iconBtn, inputCls, outlineBtn, range } from "./shared";
-import type { Entry } from "./shared";
+import { Field } from "./shared";
+import {
+  cardCls,
+  iconBtn,
+  inputCls,
+  outlineBtn,
+  range,
+} from "./profileShared";
+import type { Entry } from "./profileShared";
 type Props = {
   heading: string;
   titleLabel: string;

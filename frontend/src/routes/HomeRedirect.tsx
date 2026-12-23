@@ -1,6 +1,6 @@
 // routes/HomeRedirect.tsx
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../features/auth/contexts/AuthContext";
+import { useAuth } from "../features/auth/hooks/useAuth";
 import HomePage from "../pages/HomePage";
 
 const HomeRedirect = () => {

@@ -5,11 +5,12 @@ import { useUpdateAvatar } from "../../../features/users/hooks/useUpdateAvatar";
 import Modal from "../../../components/ui/Modal";
 import Avatar from "../../../shared/components/Avatar";
 import { assetUrl } from "../../../shared/utils/assetUrl";
-import { cardCls } from "./shared";
+import { cardCls } from "./profileShared";
+import type { User } from "../../../features/users/types/user.types";
 
 const MAX_SIZE = 2 * 1024 * 1024;
 
-export default function ProfileHeader({ user }: { user: any }) {
+export default function ProfileHeader({ user }: { user: User }) {
   const updateAvatar = useUpdateAvatar();
   const removeAvatar = useRemoveAvatar();
   const avatarRef = useRef<HTMLInputElement>(null);

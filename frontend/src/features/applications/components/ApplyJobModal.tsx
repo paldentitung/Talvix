@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FileText, Upload, RefreshCw } from "lucide-react";
 import Modal from "../../../components/ui/Modal";
 import Button from "../../../components/ui/Button";
@@ -34,13 +34,17 @@ const ApplyJobModal = ({
   console.log("existingResumeUrl:", existingResumeUrl);
 
   // Profile may finish loading after the modal mounts, so re-sync on open/change
-  useEffect(() => {
+  const [prevOpen, setPrevOpen] = useState(isOpen);
+  const [prevResumeUrl, setPrevResumeUrl] = useState(existingResumeUrl);
+  if (isOpen !== prevOpen || existingResumeUrl !== prevResumeUrl) {
+    setPrevOpen(isOpen);
+    setPrevResumeUrl(existingResumeUrl);
     if (isOpen) {
       setUseProfileResume(!!existingResumeUrl);
       setResume(null);
       setError("");
     }
-  }, [isOpen, existingResumeUrl]);
+  }
 
   const hasValidResume = useProfileResume ? !!existingResumeUrl : !!resume;
 

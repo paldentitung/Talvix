@@ -15,7 +15,7 @@ import { useNotifications } from "../hooks/useNotifications";
 import { useMarkNotificationRead } from "../hooks/useMarkNotificationRead";
 import { useMarkAllNotificationsRead } from "../hooks/useMarkAllNotificationsRead";
 import type { Notification } from "../types/notification.types";
-import { useAuth } from "../../auth/contexts/AuthContext";
+import { useAuth } from "../../auth/hooks/useAuth";
 import { getNotificationLink } from "../utils/notificationRoutes";
 
 const getNotificationIcon = (n: Notification): LucideIcon => {
@@ -85,7 +85,7 @@ const NotificationPage = () => {
   const { mutate: markAllAsRead, isPending: isMarkingAll } =
     useMarkAllNotificationsRead();
 
-  const notifications: Notification[] = data ?? [];
+  const notifications: Notification[] = useMemo(() => data ?? [], [data]);
 
   const [filter, setFilter] = useState<Filter>("all");
 

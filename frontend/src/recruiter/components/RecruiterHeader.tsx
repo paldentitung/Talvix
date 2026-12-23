@@ -56,7 +56,15 @@ const getPageMeta = (pathname: string) => {
 
   return match ? pageMeta[match] : defaultMeta;
 };
-const RecruiterHeader = ({ onMenuClick, openJobPostingModal }: any) => {
+type RecruiterHeaderProps = {
+  onMenuClick?: () => void;
+  openJobPostingModal: () => void;
+};
+
+const RecruiterHeader = ({
+  onMenuClick,
+  openJobPostingModal,
+}: RecruiterHeaderProps) => {
   const { data: currentUser } = useGetCurrentUser();
   const { pathname } = useLocation();
   const { title, subtitle } = getPageMeta(pathname);

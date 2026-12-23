@@ -10,9 +10,10 @@ import ProfileHeader from "./ProfileHeader";
 import OverviewTab from "./OverviewTab";
 import BasicTab from "./BasicTab";
 import ResumeTab from "./ResumeTab";
-import EducationSection, { toEducationEntry } from "./EducationSection";
-import ExperienceSection, { toExperienceEntry } from "./ExperienceSection";
-import type { Tab } from "./shared";
+import EducationSection from "./EducationSection";
+import ExperienceSection from "./ExperienceSection";
+import { toEducationEntry, toExperienceEntry } from "./entryMappers";
+import type { Tab } from "./profileShared";
 import { useGetCurrentUser } from "../../../features/users/hooks/useGetCurrentUser";
 
 const TABS = [

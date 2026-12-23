@@ -3,7 +3,9 @@ import { Plus, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { useUserUpdateProfile } from "../../../features/users/hooks/useUpdateUserProfile";
 import { useUpdateCandidateProfile } from "../../../features/users/hooks/useUpdateCandidateProfile";
-import { Field, Title, cardCls, inputCls, outlineBtn } from "./shared";
+import { Field, Title } from "./shared";
+import { cardCls, inputCls, outlineBtn } from "./profileShared";
+import type { User } from "../../../features/users/types/user.types";
 
 type FormKey =
   | "firstName"
@@ -48,7 +50,7 @@ const FormError = ({ message }: { message?: string }) =>
     </p>
   ) : null;
 
-export default function BasicTab({ user }: { user: any }) {
+export default function BasicTab({ user }: { user: User }) {
   const initial = {
     firstName: user.firstName ?? "",
     lastName: user.lastName ?? "",

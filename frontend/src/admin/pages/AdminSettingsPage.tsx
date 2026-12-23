@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import type { ChangeEvent, ReactNode } from "react";
 import toast from "react-hot-toast";
 import { useGetCurrentUser } from "../../features/users/hooks/useGetCurrentUser";
@@ -101,13 +101,16 @@ const AdminProfileSection = () => {
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [syncedUser, setSyncedUser] = useState(currentUser);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (!currentUser) return;
-    setFirstName(currentUser.firstName ?? "");
-    setLastName(currentUser.lastName ?? "");
-  }, [currentUser]);
+  if (currentUser !== syncedUser) {
+    setSyncedUser(currentUser);
+    if (currentUser) {
+      setFirstName(currentUser.firstName ?? "");
+      setLastName(currentUser.lastName ?? "");
+    }
+  }
 
   const isDirty =
     firstName.trim() !== (currentUser?.firstName ?? "") ||

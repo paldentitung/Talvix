@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Briefcase, User as UserIcon } from "lucide-react";
 import Pagination from "../../shared/components/Pagination";
 import RowMenu from "../../shared/components/RowMenu";
@@ -112,6 +112,11 @@ const AdminReportsPage = () => {
   const reports: Report[] = data?.reports ?? [];
   const total = data?.pagination?.totalReports ?? 0;
   const totalPages = Math.max(1, data?.pagination?.totalPages ?? 1);
+  // If the last item on a page is actioned under a filter, step back.
+  const currentPage = page > totalPages ? totalPages : page;
+  if (currentPage !== page) {
+    setPage(currentPage);
+  }
 
   const requestStatusChange = (reportId: string, status: PendingStatus) => {
     setPending({ reportId, status });
@@ -128,11 +133,6 @@ const AdminReportsPage = () => {
       onError: () => toast.error("Failed to update report. Please try again."),
     });
   };
-
-  // If the last item on a page is actioned under a filter, step back.
-  useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
 
   return (
     <div onClick={() => openMenuId && setOpenMenuId(null)}>
@@ -343,7 +343,7 @@ const AdminReportsPage = () => {
         </div>
 
         <Pagination
-          page={page}
+          page={currentPage}
           totalPages={totalPages}
           onPageChange={setPage}
           total={total}

@@ -3,7 +3,7 @@ import Badge from "../../../components/ui/Badge";
 import { Bookmark, Building2 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { Job } from "../types/job.types";
-import { useAuth } from "../../auth/contexts/AuthContext";
+import { useAuth } from "../../auth/hooks/useAuth";
 import formatSalaryCompact from "../../../shared/utils/formatSalary";
 import CompanyLogo from "../../../shared/components/CompanyLogo";
 

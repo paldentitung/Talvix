@@ -119,29 +119,7 @@ const ManageJobsPage = () => {
 
     return items;
   };
-  {
-    isLoading && (
-      <div className="rounded-(--radius-lg) border border-(--border) bg-(--card) p-8 text-center text-sm text-(--text-muted)">
-        Loading jobs…
-      </div>
-    );
-  }
 
-  {
-    isError && (
-      <div className="rounded-(--radius-lg) border border-(--border) bg-(--card) p-8 text-center text-sm text-(--danger)">
-        Failed to load jobs.
-      </div>
-    );
-  }
-
-  {
-    !isLoading && !isError && jobs.length === 0 && (
-      <div className="rounded-(--radius-lg) border border-(--border) bg-(--card) p-8 text-center text-sm text-(--text-secondary)">
-        No jobs match your search.
-      </div>
-    );
-  }
   return (
     <div
       className="flex flex-col gap-4"
@@ -179,7 +157,19 @@ const ManageJobsPage = () => {
         </div>
       </div>
 
-      {jobs.length === 0 && (
+      {isLoading && (
+        <div className="rounded-(--radius-lg) border border-(--border) bg-(--card) p-8 text-center text-sm text-(--text-muted)">
+          Loading jobs…
+        </div>
+      )}
+
+      {isError && (
+        <div className="rounded-(--radius-lg) border border-(--border) bg-(--card) p-8 text-center text-sm text-(--danger)">
+          Failed to load jobs.
+        </div>
+      )}
+
+      {!isLoading && !isError && jobs.length === 0 && (
         <div className="rounded-(--radius-lg) border border-(--border) bg-(--card) p-8 text-center text-sm text-(--text-secondary)">
           No jobs match your search.
         </div>

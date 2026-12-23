@@ -2,7 +2,7 @@ import { Bell, CheckCheck } from "lucide-react";
 
 import type { Notification } from "../../features/notification/types/notification.types";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../features/auth/contexts/AuthContext";
+import { useAuth } from "../../features/auth/hooks/useAuth";
 import { getNotificationLink } from "../../features/notification/utils/notificationRoutes";
 
 type NotificationDropdownProps = {

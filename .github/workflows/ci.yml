@@ -1,0 +1,103 @@
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend:
+    name: Frontend Checks
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Build frontend
+        run: npm run build
+
+  backend:
+    name: Backend Checks
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: talvix_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d talvix_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: backend
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/talvix_test
+      NODE_ENV: test
+      JWT_SECRET: ci-test-secret-not-used-in-production
+      TEST_CANDIDATE_EMAIL: test-candidate@example.com
+      TEST_CANDIDATE_PASSWORD: TestPassword123!
+      TEST_RECRUITER_EMAIL: test-recruiter@example.com
+      TEST_RECRUITER_PASSWORD: TestPassword123!
+      TEST_ADMIN_EMAIL: test-admin@example.com
+      TEST_ADMIN_PASSWORD: TestPassword123!
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Apply database migrations
+        run: npx prisma migrate deploy
+
+      - name: Seed test users
+        run: npx tsx prisma/test-seed.ts
+
+      - name: Run Prisma type check
+        run: npm run typecheck:prisma
+
+      - name: Build backend
+        run: npm run build
+
+      - name: Run backend tests
+        run: npx vitest run src/tests

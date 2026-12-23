@@ -7,17 +7,8 @@ import type {
   CandidateExperience,
 } from "../../../features/users/types/user.types";
 import EntryList from "./EntryList";
-import type { Entry } from "./shared";
-
-// API -> UI
-export const toExperienceEntry = (e: CandidateExperience): Entry => ({
-  id: e.id,
-  title: e.title,
-  org: e.company,
-  start: e.startDate.slice(0, 7),
-  end: e.endDate ? e.endDate.slice(0, 7) : null,
-  description: e.description ?? "",
-});
+import type { Entry } from "./profileShared";
+import { toExperienceEntry } from "./entryMappers";
 
 // UI -> API
 const toExperienceInput = (e: Entry): AddCandidateExperienceInput => ({

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Briefcase,
   Building2,
@@ -45,6 +46,7 @@ const formatDate = (value: string | null | undefined) => {
 
 const JobDetailView = ({ id }: { id: string }) => {
   const { data: j, isLoading, isError } = useJob(id);
+  const [now] = useState(() => Date.now());
 
   if (isLoading) return <DetailSkeleton squareAvatar sections={2} />;
 
@@ -68,7 +70,7 @@ const JobDetailView = ({ id }: { id: string }) => {
   const deadlinePassed =
     j.deadline != null &&
     !Number.isNaN(new Date(j.deadline).getTime()) &&
-    new Date(j.deadline).getTime() < Date.now();
+    new Date(j.deadline).getTime() < now;
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5">

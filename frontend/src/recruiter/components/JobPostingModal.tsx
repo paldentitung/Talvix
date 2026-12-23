@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { X } from "lucide-react";
 import Modal from "../../components/ui/Modal";
 import type {
@@ -215,14 +215,16 @@ const PostJobModal = ({
         : "border-(--border) focus:border-(--primary)"
     }`;
 
-  useEffect(() => {
+  const [prevOpen, setPrevOpen] = useState(isOpen);
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen);
     if (isOpen) {
       setForm(initialValues ?? emptyForm);
       setErrors({});
       setTouched({});
       setSubmitError(null);
     }
-  }, [isOpen, initialValues]);
+  }
 
   return (
     <Modal
