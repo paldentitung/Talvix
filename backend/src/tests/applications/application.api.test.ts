@@ -238,8 +238,9 @@ describe("POST /api/applications", () => {
     expect(jobResponse.status).toBe(200);
     expect(jobResponse.body.data).toHaveProperty("jobs");
     expect(Array.isArray(jobResponse.body.data.jobs)).toBe(true);
+    expect(jobResponse.body.data.jobs.length).toBeGreaterThan(0);
 
-    const job = jobResponse.body.data.jobs[1];
+    const job = jobResponse.body.data.jobs[0];
     expect(job).toBeDefined();
 
     const response = await request(app)
