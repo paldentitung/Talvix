@@ -17,8 +17,8 @@ export const useUpdateAvatar = () => {
       });
     },
 
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to update avatar");
+    onError: (error: Error) => {
+      toast.error(error.message || "Failed to update avatar");
     },
   });
 };

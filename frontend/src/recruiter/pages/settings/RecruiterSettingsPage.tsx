@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import DangerTab from "./DangerTab";
 import NotificationsTab from "./NotificationsTab";
 import ProfileTab from "./ProfileTab";
@@ -27,13 +27,15 @@ const RecruiterSettingsPage = () => {
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
   const [saveError, setSaveError] = useState<string | null>(null);
-  useEffect(() => {
-    if (!currentUser) return;
-
-    setFirstName(currentUser.firstName ?? "");
-    setLastName(currentUser.lastName ?? "");
-    setPhone(currentUser.phone ?? "");
-  }, [currentUser]);
+  const [syncedUser, setSyncedUser] = useState(currentUser);
+  if (currentUser !== syncedUser) {
+    setSyncedUser(currentUser);
+    if (currentUser) {
+      setFirstName(currentUser.firstName ?? "");
+      setLastName(currentUser.lastName ?? "");
+      setPhone(currentUser.phone ?? "");
+    }
+  }
 
   const handleSaveProfile = () => {
     setSaveError(null);

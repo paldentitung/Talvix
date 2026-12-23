@@ -3,7 +3,8 @@ import { Eye, FileText, Loader2, Trash2, Upload } from "lucide-react";
 import toast from "react-hot-toast";
 import { useUploadResume } from "../../../features/users/hooks/useUploadResume";
 import { useRemoveResume } from "../../../features/users/hooks/useRemoveResume";
-import { Title, cardCls, iconBtn } from "./shared";
+import { Title } from "./shared";
+import { cardCls, iconBtn } from "./profileShared";
 import { assetUrl } from "../../../shared/utils/assetUrl";
 
 const MAX_SIZE = 5 * 1024 * 1024;

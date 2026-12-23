@@ -7,16 +7,8 @@ import type {
   CandidateEducation,
 } from "../../../features/users/types/user.types";
 import EntryList from "./EntryList";
-import type { Entry } from "./shared";
-
-// API -> UI
-export const toEducationEntry = (e: CandidateEducation): Entry => ({
-  id: e.id,
-  title: e.degree,
-  org: e.school,
-  start: e.startDate.slice(0, 7),
-  end: e.endDate ? e.endDate.slice(0, 7) : null,
-});
+import type { Entry } from "./profileShared";
+import { toEducationEntry } from "./entryMappers";
 
 // UI -> API
 const toEducationInput = (e: Entry): AddCandidateEducationInput => ({

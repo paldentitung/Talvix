@@ -6,9 +6,11 @@ import {
   Phone,
   Plus,
 } from "lucide-react";
-import { Title, cardCls, range } from "./shared";
+import { Title } from "./shared";
+import { cardCls, range } from "./profileShared";
 import { assetUrl } from "../../../shared/utils/assetUrl";
-import type { Entry, Tab } from "./shared";
+import type { Entry, Tab } from "./profileShared";
+import type { User } from "../../../features/users/types/user.types";
 
 /* Timeline used by Experience and Education (presentation only) */
 function Timeline({ list }: { list: Entry[] }) {
@@ -54,7 +56,7 @@ export default function OverviewTab({
   education,
   go,
 }: {
-  user: any;
+  user: User;
   experience: Entry[];
   education: Entry[];
   go: (t: Tab) => void;

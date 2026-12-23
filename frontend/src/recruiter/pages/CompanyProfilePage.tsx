@@ -114,12 +114,13 @@ const CompanyProfilePage = () => {
   const updateLogoMutation = useRecruiterLogo();
 
   const [draft, setDraft] = useState<CompanyProfile>(emptyProfile);
+  const [syncedUser, setSyncedUser] = useState(user);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [isLogoModalOpen, setIsLogoModalOpen] = useState(false);
   const logoInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (!user) return;
+  if (user && user !== syncedUser) {
+    setSyncedUser(user);
     setDraft({
       name: user.companyName ?? "",
       logo: user.companyLogo ?? "",
@@ -130,7 +131,7 @@ const CompanyProfilePage = () => {
       size: user.companySize ?? "",
       about: user.companyDescription ?? "",
     });
-  }, [user]);
+  }
 
   useEffect(() => {
     return () => {

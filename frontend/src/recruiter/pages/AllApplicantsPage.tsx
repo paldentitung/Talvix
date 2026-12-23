@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Search,
@@ -13,7 +13,7 @@ import { useUpdateApplicationStatus } from "../../features/applications/hooks/us
 import { useRecruiterJobs } from "../../features/jobs/hooks/useRecruiterJobs";
 import { useDebouncedValue } from "../../shared/hooks/useDebouncedValue";
 import Pagination from "../../shared/components/Pagination";
-import RowMenu from "../../shared/components/RowMenu";
+import RowMenu, { type RowMenuItem } from "../../shared/components/RowMenu";
 import { fullName } from "../../shared/utils/getFullname";
 import relativeTime from "../../shared/utils/relativeTime";
 import type { ApplicationStatus } from "../../features/applications/types/application.types";
@@ -79,24 +79,24 @@ const AllApplicantsPage = () => {
   const search = params.get("search") ?? "";
   const page = Math.max(1, Number(params.get("page")) || 1);
 
-  const setParam = (
-    patch: Record<string, string | undefined>,
-    keepPage = false,
-  ) => {
-    const next = new URLSearchParams(params);
-    Object.entries(patch).forEach(([k, v]) => {
-      if (v) next.set(k, v);
-      else next.delete(k);
-    });
-    if (!keepPage) next.delete("page");
-    setParams(next, { replace: true });
-  };
+  const setParam = useCallback(
+    (patch: Record<string, string | undefined>, keepPage = false) => {
+      const next = new URLSearchParams(params);
+      Object.entries(patch).forEach(([k, v]) => {
+        if (v) next.set(k, v);
+        else next.delete(k);
+      });
+      if (!keepPage) next.delete("page");
+      setParams(next, { replace: true });
+    },
+    [params, setParams],
+  );
 
   const [searchInput, setSearchInput] = useState(search);
   const debouncedSearch = useDebouncedValue(searchInput, 300).trim();
   useEffect(() => {
     if (debouncedSearch !== search) setParam({ search: debouncedSearch });
-  }, [debouncedSearch]);
+  }, [debouncedSearch, search, setParam]);
 
   const { data, isLoading, isFetching, isError } = useRecruiterApplications({
     page,
@@ -126,7 +126,9 @@ const AllApplicantsPage = () => {
 
   const dequeue = (id: string) =>
     setQueued((q) => {
-      const { [id]: _removed, ...rest } = q;
+      if (!(id in q)) return q;
+      const rest = { ...q };
+      delete rest[id];
       return rest;
     });
 
@@ -182,7 +184,7 @@ const AllApplicantsPage = () => {
       });
       pending.clear();
     };
-  }, []);
+  }, [updateStatus]);
 
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
@@ -320,28 +322,40 @@ const AllApplicantsPage = () => {
                   const avatarSrc = assetUrl(a.user.avatar);
                   const nextStep = NEXT_STEP[current];
 
-                  const items = [
-                    resume && {
-                      label: "View resume",
-                      icon: FileText,
-                      onClick: () =>
-                        window.open(resume, "_blank", "noopener,noreferrer"),
-                    },
+                  const items: RowMenuItem[] = [
+                    ...(resume
+                      ? [
+                          {
+                            label: "View resume",
+                            icon: FileText,
+                            onClick: () =>
+                              window.open(
+                                resume,
+                                "_blank",
+                                "noopener,noreferrer",
+                              ),
+                          },
+                        ]
+                      : []),
                     ...TRANSITIONS[current]
                       .filter((to) => to !== nextStep?.to)
-                      .map((to) => ({
-                        ...ACTION_META[to]!,
-                        onClick: () => scheduleChange(a.id, to),
-                      })),
-                  ]
-                    .filter(Boolean)
-                    .map((item) => ({
-                      ...(item as object),
-                      onClick: () => {
-                        (item as { onClick: () => void }).onClick();
-                        setOpenMenuId(null);
-                      },
-                    }));
+                      .flatMap((to) => {
+                        const meta = ACTION_META[to];
+                        if (!meta) return [];
+                        return [
+                          {
+                            ...meta,
+                            onClick: () => scheduleChange(a.id, to),
+                          },
+                        ];
+                      }),
+                  ].map((item) => ({
+                    ...item,
+                    onClick: () => {
+                      item.onClick();
+                      setOpenMenuId(null);
+                    },
+                  }));
 
                   return (
                     <tr
@@ -424,7 +438,7 @@ const AllApplicantsPage = () => {
                                     id={a.id}
                                     open={openMenuId === a.id}
                                     onToggle={setOpenMenuId}
-                                    items={items as any}
+                                    items={items}
                                   />
                                 </div>
                               )}

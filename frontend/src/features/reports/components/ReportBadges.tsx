@@ -1,6 +1,6 @@
 import type { ReportReason, ReportStatus } from "../types/report.types";
 
-export const REASON_LABELS: Record<ReportReason, string> = {
+const REASON_LABELS: Record<ReportReason, string> = {
   SCAM: "Scam",
   MISLEADING_INFORMATION: "Misleading information",
   INAPPROPRIATE_CONTENT: "Inappropriate content",

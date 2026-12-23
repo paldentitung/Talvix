@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Search, MapPin, Bookmark, ArrowRight } from "lucide-react";
 import type { Job, WorkMode } from "../../features/jobs/types/job.types";
 import { useJobs } from "../../features/jobs/hooks/useJobs";
@@ -217,15 +217,10 @@ function AppScreenshot({
 export default function Hero() {
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState("");
-  const [mounted, setMounted] = useState(false);
   const navigate = useNavigate();
 
   const { data, isLoading } = useJobs(1, 3);
   const jobs = data?.jobs ?? [];
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -263,11 +258,7 @@ export default function Hero() {
 
       <div className="relative z-[1] mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-10 px-6 md:grid-cols-[1fr_1.35fr] md:gap-16">
         {/* LEFT */}
-        <div
-          className={`transition-all duration-500 ease-out motion-reduce:transition-none ${
-            mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
-          }`}
-        >
+        <div className="hero-fade-up">
           <div className="mb-[22px] inline-flex items-center gap-[7px] rounded-full border border-indigo-600/15 bg-indigo-600/[0.07] px-[13px] py-[5px] text-xs font-semibold text-indigo-600">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-indigo-600" />
             companies actively hiring
@@ -330,11 +321,7 @@ export default function Hero() {
         </div>
 
         {/* RIGHT */}
-        <div
-          className={`relative hidden [perspective:1200px] md:block transition-all duration-700 ease-out delay-100 motion-reduce:transition-none motion-reduce:[transform:none] ${
-            mounted ? "opacity-100" : "opacity-0"
-          } hover:[transform:rotateY(-1deg)_rotateX(0.5deg)] [transform:rotateY(-4deg)_rotateX(2deg)]`}
-        >
+        <div className="hero-fade-in relative hidden [perspective:1200px] md:block motion-reduce:[transform:none] hover:[transform:rotateY(-1deg)_rotateX(0.5deg)] [transform:rotateY(-4deg)_rotateX(2deg)]">
           <div className="pointer-events-none absolute inset-5 -z-10 translate-y-3 rounded-[18px] bg-indigo-600/[0.18] blur-[40px]" />
           <AppScreenshot jobs={jobs} isLoading={isLoading} />
         </div>

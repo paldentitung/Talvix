@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Search, Briefcase, RotateCcw, Ban } from "lucide-react";
 import { useAdminJobs } from "../../features/jobs/hooks/useAdminJobs";
 import { useUpdateJobStatus } from "../../features/jobs/hooks/useUpdateJobStatus";
@@ -55,9 +55,14 @@ const AdminJobsPage = () => {
   const jobs: Job[] = data?.data?.jobs ?? [];
   const total = data?.data?.total ?? 0;
   const totalPages = Math.max(1, data?.data?.totalPages ?? 1);
-  useEffect(() => {
+  const [pageReset, setPageReset] = useState({ debouncedQuery, filter });
+  if (
+    debouncedQuery !== pageReset.debouncedQuery ||
+    filter !== pageReset.filter
+  ) {
+    setPageReset({ debouncedQuery, filter });
     setPage(1);
-  }, [debouncedQuery, filter]);
+  }
   return (
     <div onClick={() => openMenuId && setOpenMenuId(null)}>
       {/* Card */}

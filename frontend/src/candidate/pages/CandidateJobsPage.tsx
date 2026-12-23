@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Search,
   MapPin,
@@ -81,10 +81,7 @@ const CandidateJobsPage = () => {
   const debouncedKeyword = useDebouncedValue(keyword);
   const debouncedLocation = useDebouncedValue(locationQuery);
   const debouncedMinSalary = useDebouncedValue(filters.minSalary);
-
-  useEffect(() => {
-    setPage(1);
-  }, [
+  const pageResetKey = [
     debouncedKeyword,
     debouncedLocation,
     debouncedMinSalary,
@@ -94,7 +91,12 @@ const CandidateJobsPage = () => {
     filters.maxSalary,
     filters.featuredOnly,
     sort,
-  ]);
+  ].join("|");
+  const [prevPageResetKey, setPrevPageResetKey] = useState(pageResetKey);
+  if (pageResetKey !== prevPageResetKey) {
+    setPrevPageResetKey(pageResetKey);
+    setPage(1);
+  }
 
   const apiFilters: JobFilters = useMemo(
     () => ({

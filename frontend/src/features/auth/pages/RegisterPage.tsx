@@ -159,7 +159,7 @@ export default function RegisterPage() {
         >
           <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
           <span>
-            {(registerMutation.error as any)?.message ??
+            {registerMutation.error?.message ??
               "We couldn't create your account. Please check your details and try again."}
           </span>
         </div>

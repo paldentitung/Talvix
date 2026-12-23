@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useGetCurrentUser } from "../../../features/users/hooks/useGetCurrentUser";
-import { Card, TABS, type TabId } from "./shared";
+import { Card } from "./shared";
+import { TABS, type TabId } from "./settingsTabs";
 import AccountTab from "./AccountTab";
 import NotificationsTab from "./NotificationsTab";
 import PrivacyTab from "./PrivacyTab";
